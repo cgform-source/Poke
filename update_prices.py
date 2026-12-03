@@ -45,7 +45,7 @@ CARDS = [
         "cardmarket_url": "https://www.cardmarket.com/fr/Pokemon/Products/Singles/Shiny-Star-V/Charizard-V-s4a307?language=7",
         "url_eu": "https://www.ebay.fr/sch/i.html?_nkw=PSA+10+Charizard+V+307%2F190+Shiny+Star+V+Japanese&_sacat=0&_from=R40&_trksid=m570.l1313&_odkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&_osacat=0&_sop=13&LH_PrefLoc=3&LH_Sold=1",
         "url_ww": "https://www.ebay.fr/sch/i.html?_nkw=PSA+10+Charizard+V+307%2F190+Shiny+Star+V+Japanese&_sacat=0&_from=R40&_sop=13&LH_Sold=1&rt=nc&LH_PrefLoc=2",
-        "must_contain": ["psa 10", "charizard", "307"],
+        "must_contain": ["psa 10", "charizard|dracaufeu|glurak", "307"],
         "must_match_one": ["shiny star", "s4a", "190", "ssv"],
         "price_min": 100,
         "price_max": 600,
@@ -62,7 +62,7 @@ CARDS = [
         "cardmarket_url": "https://www.cardmarket.com/fr/Pokemon/Products/Singles/Eevee-Heroes/Espeon-V-V3-s6a081?language=7",
         "url_eu": "https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Espeon+V+081%2F069+Eevee+Heroes+Japanese&LH_Sold=1&LH_Complete=1&_sop=13&rt=nc&LH_PrefLoc=3",
         "url_ww": "https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Espeon+V+081%2F069+Eevee+Heroes+Japanese&LH_Sold=1&LH_Complete=1&_sop=13&rt=nc&LH_PrefLoc=2",
-        "must_contain": ["psa 10", "espeon", "81"],
+        "must_contain": ["psa 10", "espeon|mentali|psiana", "81"],
         "must_match_one": ["eevee heroes", "s6a", "69"],
         "price_min": 150,
         "price_max": 700,
@@ -79,7 +79,7 @@ CARDS = [
         "cardmarket_url": "https://www.cardmarket.com/fr/Pokemon/Products/Singles/Pokemon-Card-151/Charizard-ex-V3-sv2a201?language=7",
         "url_eu": "https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Charizard+ex+201%2F165+SV2a+151+Japanese&LH_Sold=1&LH_PrefLoc=3&_sop=13&rt=nc",
         "url_ww": "https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Charizard+ex+201%2F165+SV2a+151+Japanese&LH_Sold=1&_sop=13&LH_PrefLoc=2&rt=nc",
-        "must_contain": ["psa 10", "charizard", "201"],
+        "must_contain": ["psa 10", "charizard|dracaufeu|glurak", "201"],
         "must_match_one": ["151", "sv2a", "165"],
         "price_min": 400,
         "price_max": 1500,
@@ -113,7 +113,7 @@ CARDS = [
         "cardmarket_url": "https://www.cardmarket.com/fr/Pokemon/Products/Singles/Terastal-Festival-ex/Umbreon-ex-V2-sv8a217?language=7",
         "url_eu": "https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&LH_Sold=1&_sop=13&LH_PrefLoc=3&rt=nc&LH_Complete=1",
         "url_ww": "https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&LH_Sold=1&_sop=13&rt=nc&LH_PrefLoc=2",
-        "must_contain": ["psa 10", "umbreon", "217"],
+        "must_contain": ["psa 10", "umbreon|noctali|nachtara", "217"],
         "must_match_one": ["terastal", "sv8a", "187"],
         "price_min": 400,
         "price_max": 1500,
@@ -141,8 +141,9 @@ EU_REGION = "EUROPEAN_UNION"
 MAX_VALID_RESULTS = 10
 AUCTION_WINDOW_HOURS = 12   # enchères qui se terminent dans les 12 prochaines heures
 AUCTION_MIN_BIDS = 5        # au moins 5 enchères : le prix a déjà été disputé
-FIXED_POOL = 40             # achats immédiats lus avant de garder le quart le moins cher
+FIXED_POOL = 40             # achats immédiats lus, du moins cher au plus cher
 SUSPECT_RATIO = 0.5         # sous la moitié de la médiane des annonces : prix douteux, écarté
+FLOOR_COUNT = 2             # cote = moyenne des 2 annonces crédibles les moins chères
 MAX_ITEMS_TO_SCAN = 100
 MAX_SALES_STORED = 10
 
@@ -212,7 +213,8 @@ def title_matches_card(title, must_contain, must_match_one):
     """True si title contient TOUS les must_contain ET au moins un must_match_one."""
     title_norm = normalize(title)
     for kw in must_contain:
-        if not keyword_to_pattern(kw).search(title_norm):
+        # « a|b|c » : un des noms suffit (anglais, français, allemand).
+        if not any(keyword_to_pattern(alt).search(title_norm) for alt in str(kw).split("|") if alt.strip()):
             return False
     if must_match_one:
         if not any(keyword_to_pattern(kw).search(title_norm) for kw in must_match_one):
@@ -571,7 +573,10 @@ def apply_market(entry, market, sales, now_iso, empty_reason, measured_empty=Fal
         if market == "eu":
             entry["price"] = median
             entry["history"] = list(entry.get(hist_key) or [])
-        detail = PPT_RECENT_MARK + " (ventes conclues), annonces en cours affichées"
+        if basis == "ventes-ppt":
+            detail = PPT_RECENT_MARK + " (ventes conclues), annonces en cours affichées"
+        else:
+            detail = "cote = moyenne des 2 annonces les moins chères"
         result.update(new_price=median, fresh=[])
         return stamp(True, detail, False)
 
@@ -1090,8 +1095,10 @@ def run_selftest():
     assert direct["ok"] is True and direct_entry["price_ww"] == 230 and not direct_entry.get("sales_ww")
     assert to_eur(100, "USD", 0.9) == 90
     assert to_eur(10, "GBP", 0.9) is None
-    assert ebay_q({"must_contain": ["psa 10", "charizard", "307"], "ppt_search": "Charizard V"}) == "psa 10 Charizard V 307"
-    assert ebay_q({"must_contain": ["psa 10", "espeon", "81"], "ppt_search": "Espeon V"}) == "psa 10 Espeon V 081"
+    assert ebay_q({"must_contain": ["psa 10", "charizard|dracaufeu|glurak", "307"]}) == "(psa,psa10) (charizard,dracaufeu,glurak) 307"
+    assert ebay_q({"must_contain": ["psa 10", "espeon|mentali|psiana", "81"]}) == "(psa,psa10) (espeon,mentali,psiana) 081"
+    assert ebay_q({"must_contain": ["psa", "10", "lugia", "alt"]}) == "(psa,psa10) lugia alt"
+    assert title_matches_card("Dracaufeu ex 201/165 SV2a PSA 10", ["psa 10", "charizard|dracaufeu|glurak", "201"], ["sv2a"])
     hist = {
         "history_eu_dated": [{"d": "2026-07-20", "p": 265}, {"d": "2026-10-12", "p": 265}],
         "history_ww_dated": [{"d": "2026-07-13", "p": 219}, {"d": "2026-08-03", "p": 219}],
@@ -1105,9 +1112,11 @@ def run_selftest():
         [{"name": "Charizard", "cardNumber": "4", "setName": "Base"}],
         {"ppt_name": "charizard", "ppt_number": "307", "ppt_set": "shiny star"},
     ) is None
-    listings = [{"price": p, "title": "x"} for p in (100, 260, 270, 280, 300, 320, 350, 400)]
-    low = cheap_quarter(listings)
-    assert [x["price"] for x in low] == [260, 270], low
+    listings = [{"price": p, "title": "x"} for p in (100, 320, 260, 270, 280, 300, 350, 400)]
+    low = credible_cheapest(listings)
+    assert [x["price"] for x in low][:3] == [260, 270, 280], low
+    assert floor_price(low) == 265
+    assert floor_price([{"price": 618}]) == 618
     assert lively_auction({"bidCount": 5}) and not lively_auction({"bidCount": 2}) and not lively_auction({})
     assert price_browse({"currentBidPrice": {"value": "180", "currency": "EUR"}, "price": {"value": "1", "currency": "EUR"}}) == ("180", "EUR")
     assert date_browse({"itemEndDate": "2026-12-04T10:00:00.000Z"}) == "2026-12-04"
@@ -1168,25 +1177,26 @@ def drop_unmeasured_history(entry):
 
 
 def ebay_q(card):
-    """Mots-clés eBay séparés par des espaces (ET logique).
-    Une virgule hors parenthèses n'est pas un séparateur pour eBay : l'ancienne
-    requête « psa,10,charizard,307 » ne trouvait presque rien.
-    Le numéro est écrit sur 3 chiffres comme sur la carte (81 -> 081) ;
-    le filtre local sur le titre fait le tri fin ensuite."""
-    words = ["psa", "10"]
-    name = card.get("ppt_search") or ""
-    if not name:
-        mc = card.get("must_contain") or []
-        name = mc[1] if len(mc) > 1 else ""
-    words.extend(name.split())
-    nums = [str(kw) for kw in (card.get("must_contain") or []) if str(kw).isdigit()]
+    """Mots-clés eBay : espaces = ET, (a,b) = OU.
+
+    « (psa,psa10) » attrape « PSA 10 » comme « PSA10 ». Les noms anglais,
+    français et allemands sont cherchés ensemble. Le numéro est écrit sur
+    3 chiffres comme sur la carte (81 -> 081). Le filtre local sur le titre
+    fait ensuite le tri fin (PSA 10, extension, lots, langues)."""
+    parts = ["(psa,psa10)"]
+    nums = []
+    for kw in card.get("must_contain") or []:
+        k = normalize(str(kw)).strip()
+        if k in ("psa 10", "psa10", "psa", "10") or not k:
+            continue
+        if k.isdigit():
+            nums.append(k)
+            continue
+        alts = [a.strip() for a in k.split("|") if a.strip()]
+        parts.append(alts[0] if len(alts) == 1 else "(" + ",".join(alts) + ")")
     if nums:
-        words.append(nums[0].zfill(3))
-    seen = []
-    for word in words:
-        if word.lower() not in [w.lower() for w in seen]:
-            seen.append(word)
-    return " ".join(seen)
+        parts.append(nums[0].zfill(3))
+    return " ".join(parts)
 
 
 def to_eur(amount, currency, fx):
@@ -1304,15 +1314,19 @@ def lively_auction(row):
     return (positive_int(row.get("bidCount")) or 0) >= AUCTION_MIN_BIDS
 
 
-def cheap_quarter(sales):
-    """Achats immédiats : on écarte les prix douteux puis on garde le quart le moins cher."""
+def credible_cheapest(sales):
+    """Achats immédiats triés du moins cher au plus cher, sans les prix douteux."""
     prices = sorted(s["price"] for s in sales if isinstance(s.get("price"), (int, float)) and s["price"] > 0)
     if not prices:
         return []
     mid = prices[len(prices) // 2]
-    clean = sorted((s for s in sales if s["price"] >= SUSPECT_RATIO * mid), key=lambda s: s["price"])
-    keep = max(1, -(-len(clean) // 4))
-    return clean[:keep]
+    return sorted((s for s in sales if s["price"] >= SUSPECT_RATIO * mid), key=lambda s: s["price"])
+
+
+def floor_price(sales):
+    """Cote au plus près du moins cher : moyenne des 2 annonces crédibles les moins chères."""
+    low = [s["price"] for s in sales[:FLOOR_COUNT]]
+    return round(sum(low) / len(low), 2) if low else None
 
 
 def ebay_search(url, token, card, market, list_key, price_of, date_of, fx, mode=None):
@@ -1331,6 +1345,9 @@ def ebay_search(url, token, card, market, list_key, price_of, date_of, fx, mode=
     params = {"q": ebay_q(card), "category_ids": EBAY_CATEGORY, "limit": "200", "filter": filt}
     if mode == "auction":
         params["sort"] = "endingSoonest"
+    elif mode in ("fixed", "show"):
+        # Du moins cher au plus cher : les bonnes affaires ne passent plus sous le seuil des 40 lues.
+        params["sort"] = "price"
     try:
         response = requests.get(
             url,
@@ -1361,11 +1378,10 @@ def ebay_search(url, token, card, market, list_key, price_of, date_of, fx, mode=
     print(f"    q=« {params['q']} »")
     sales = collect_sales(rows, card, fx, price_of, date_of, accept=accept, limit=limit)
     print(f"    {len(rows)} lignes, {len(sales)} retenues")
-    if mode == "fixed":
-        sales = cheap_quarter(sales)
-        print(f"    quart le moins cher : {len(sales)} annonce(s)")
-    elif mode == "show":
-        sales = sorted(sales, key=lambda x: x["price"])[:MAX_VALID_RESULTS]
+    if mode in ("fixed", "show"):
+        sales = credible_cheapest(sales)[:MAX_VALID_RESULTS]
+        if sales:
+            print(f"    moins chères : {', '.join(str(int(x['price'])) for x in sales[:4])} €")
     return sales, None, True
 
 
@@ -1604,7 +1620,7 @@ def quote_market(card, market, sources):
     )
     if measured:
         if sales:
-            return sales, None, False, "annonces", None
+            return sales, None, False, "annonces", floor_price(sales)
         return [], "ni vente, ni enchère disputée, ni annonce : dernier prix conservé", True, "annonces", None
     errors.append(f"achats immédiats : {err}")
     print(f"    échec du relevé — achats immédiats : {err}")
