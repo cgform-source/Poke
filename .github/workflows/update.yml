@@ -2,11 +2,12 @@ name: Update prices
 
 on:
   schedule:
-    # Chaque jour à 06:15 UTC (08:15 heure de Paris en été, 07:15 en hiver).
-    # L'ancien cron « 0 8 * * 1 » ne tournait que le lundi. Le run du
-    # 2026-10-12 a réussi : ce n'était pas une panne, seulement l'attente
-    # du lundi suivant.
-    - cron: '15 6 * * *'
+    # Toutes les 3 heures (à hh:17 UTC). Plus de relevés = plus de fins
+    # d'enchères vues, et vues plus près de leur fin. GitHub peut décaler
+    # ou sauter des lancements quand ses serveurs sont chargés.
+    # Gratuit (repo public) et sans lien avec l'abonnement Claude.
+    # Les courbes gardent un point par jour : le dernier relevé du jour.
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 
 concurrency:
