@@ -2,716 +2,435 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PAPOU VAULT // Collection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>PAPOU VAULT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600;800&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
---bg:#05060f; --bg-2:#0a0f1e;
---panel:rgba(10,15,30,0.7);
---cyan:#00ffe0; --magenta:#ff2ec4; --violet:#8a2bff;
---yellow:#ffe436; --green:#00ff9d; --red:#ff3860;
---grid:rgba(0,255,224,0.08); --border:rgba(0,255,224,0.25);
---text:#e5f3ff; --muted:#6e7da6;
+  --bg:#05060f; --panel:rgba(10,15,30,.78); --card:#0c1022;
+  --cyan:#00ffe0; --magenta:#ff2ec4; --violet:#b996ff;
+  --green:#00ff9d; --yellow:#ffe436; --red:#ff5c7c;
+  --text:#e5f3ff; --muted:#8b9ac0; --line:rgba(0,255,224,.22);
+  --mono:'JetBrains Mono',ui-monospace,monospace; --display:Orbitron,sans-serif;
+  --accent:var(--cyan); --accent-rgb:0,255,224;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden}
-body{
-background:radial-gradient(ellipse at 20% 0%,rgba(138,43,255,0.15),transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(0,255,224,0.12),transparent 50%),linear-gradient(180deg,#05060f 0%,#080b1a 50%,#05060f 100%);
-background-attachment:fixed;position:relative;
-}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%)}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(0,0,0,0.12) 3px,rgba(0,0,0,0.12) 4px);mix-blend-mode:multiply}
-.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 60px;position:relative;z-index:2}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border:1px solid var(--border);background:var(--panel);backdrop-filter:blur(10px);border-radius:6px;margin-bottom:28px;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:14px}
-.logo{width:36px;height:36px;border:2px solid var(--cyan);transform:rotate(45deg);position:relative;flex-shrink:0}
-.logo::before{content:'';position:absolute;inset:4px;border:1px solid var(--magenta);transform:rotate(45deg)}
-.logo::after{content:'';position:absolute;inset:10px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-.brand h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:20px;letter-spacing:3px;color:#fff;text-shadow:0 0 15px rgba(0,255,224,0.5)}
-.brand h1 span{color:var(--magenta);text-shadow:0 0 15px var(--magenta)}
-.topbar-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn{background:transparent;border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2px;padding:8px 14px;cursor:pointer;text-transform:uppercase;border-radius:3px;transition:all .2s ease}
-.btn-edit{border-color:var(--magenta);color:var(--magenta)}
-.btn-edit:hover{background:var(--magenta);color:#000;box-shadow:0 0 15px var(--magenta)}
-.btn-edit.active{background:var(--magenta);color:#000;animation:pulse-btn 1.5s infinite}
-@keyframes pulse-btn{0%,100%{box-shadow:0 0 0 0 rgba(255,46,196,0.6)}50%{box-shadow:0 0 0 8px rgba(255,46,196,0)}}
-.hero{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:14px;margin-bottom:32px}
-.stat{border:1px solid var(--border);background:var(--panel);backdrop-filter:blur(10px);padding:18px 20px;position:relative;overflow:hidden;border-radius:4px}
-.stat::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-.stat.main::before{background:var(--magenta);box-shadow:0 0 10px var(--magenta)}
-.stat .label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
-.stat .value{font-family:'Orbitron',sans-serif;font-weight:900;font-size:28px;color:#fff;letter-spacing:1px}
-.stat.main .value{font-size:40px;color:var(--cyan);text-shadow:0 0 20px rgba(0,255,224,0.4)}
-.stat .delta{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;margin-top:4px}
-.stat .delta.up{color:var(--green)}.stat .delta.down{color:var(--red)}
-.stat .sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px}
-.stat-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
-.stat-header .label{margin-bottom:0;flex:1;min-width:0}
-.market-toggle{display:flex;gap:4px;flex-shrink:0}
-.mt-btn{background:transparent;border:1px solid rgba(110,125,166,0.4);font-size:14px;width:32px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;opacity:0.4;transition:all .2s ease;padding:0;color:var(--text);font-family:'JetBrains Mono',monospace}
-.mt-btn:hover{opacity:0.75;border-color:var(--text)}
-.mt-btn.active{opacity:1}
-.mt-btn.active[data-market="eu"]{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,255,224,0.5);background:rgba(0,255,224,0.08)}
-.mt-btn.active[data-market="ww"]{border-color:var(--magenta);box-shadow:0 0 10px rgba(255,46,196,0.5);background:rgba(255,46,196,0.08)}
-.stat.main .value.market-ww{color:var(--magenta);text-shadow:0 0 20px rgba(255,46,196,0.4)}
-.stat .value.market-ww{color:var(--magenta)}
-.section-title{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:4px;font-size:14px;color:var(--cyan);text-transform:uppercase}
-.section-title::before{content:'▸';color:var(--magenta)}
-.section-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(540px,1fr));gap:20px}
-.card{border:1px solid var(--border);background:linear-gradient(135deg,rgba(10,15,30,0.85),rgba(20,10,40,0.7));backdrop-filter:blur(12px);border-radius:6px;overflow:hidden;position:relative;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease,border-color .4s ease}
-.card::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 40%,rgba(255,46,196,0.08) 48%,rgba(0,255,224,0.08) 52%,transparent 60%);transition:transform .6s ease;transform:translateX(-30%)}
-.card:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 20px 50px rgba(0,255,224,0.15),0 0 40px rgba(138,43,255,0.1)}
-.card:hover::before{transform:translateX(30%)}
-.card-inner{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:300px}
-.slab{position:relative;overflow:hidden;background:#000;border-right:1px solid var(--border);cursor:pointer}
-.slab img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;position:absolute;inset:0}
-.slab-fallback{text-align:center;padding:16px;font-family:'Orbitron',sans-serif;font-weight:700;color:#fff;letter-spacing:2px;font-size:11px;line-height:1.4;text-shadow:0 0 10px rgba(255,255,255,0.4);z-index:1;background:repeating-linear-gradient(45deg,rgba(255,46,196,0.05) 0 10px,transparent 10px 20px);position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.slab-holo{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,0.10) 50%,transparent 70%);pointer-events:none;animation:holo 4s ease-in-out infinite;z-index:2}
-@keyframes holo{0%,100%{opacity:0.3;transform:translateX(-100%)}50%{opacity:0.6;transform:translateX(100%)}}
-.rank{position:absolute;top:8px;right:8px;width:28px;height:28px;background:var(--cyan);color:#000;font-family:'Orbitron',sans-serif;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 0 10px rgba(0,255,224,0.6);border-radius:2px}
-body.editing .slab::after{content:'📷 MODIFIER IMAGE';position:absolute;bottom:8px;left:8px;right:8px;background:rgba(255,46,196,0.9);color:#000;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:9px;padding:4px;text-align:center;letter-spacing:1px;z-index:5;border-radius:2px;animation:edit-glow 2s infinite}
-.card-body{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.card-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:16px;color:#fff;letter-spacing:1px;line-height:1.2}
-.card-set{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:1px}
-.card-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--magenta);background:rgba(255,46,196,0.1);border:1px solid rgba(255,46,196,0.4);padding:3px 8px;letter-spacing:1px;white-space:nowrap}
-.cert-badge{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--yellow);margin-top:2px;letter-spacing:1px}
-.cert-badge a{color:var(--yellow);text-decoration:none;border-bottom:1px dotted var(--yellow)}
-.cert-badge a:hover{color:var(--cyan);border-color:var(--cyan)}
-.price-block{display:flex;align-items:flex-end;gap:18px;padding:10px 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);flex-wrap:wrap}
-.price-col{display:flex;flex-direction:column;gap:2px}
-.price-col .price-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:5px}
-.price-col .price-label::before{content:'';width:8px;height:8px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor}
-.price-col.eu .price-label{color:var(--cyan)}
-.price-col.ww .price-label{color:var(--magenta)}
-.price-main{font-family:'Orbitron',sans-serif;font-weight:900;font-size:24px;letter-spacing:1px;line-height:1;cursor:default;padding:3px 6px;border-radius:3px;transition:all .2s ease;margin:-3px -6px}
-.price-col.eu .price-main{color:var(--cyan);text-shadow:0 0 15px rgba(0,255,224,0.3)}
-.price-col.ww .price-main{color:var(--magenta);text-shadow:0 0 15px rgba(255,46,196,0.3)}
-.price-main .cur{font-size:14px;color:var(--muted);margin-right:2px}
-.price-main.empty{opacity:0.35;font-size:18px}
-body.editing .price-main:not(.empty){cursor:pointer;background:rgba(255,46,196,0.1);border:1px dashed var(--magenta);animation:edit-glow 2s infinite}
-body.editing .price-main:hover{background:rgba(255,46,196,0.2);transform:scale(1.02)}
-@keyframes edit-glow{0%,100%{border-color:var(--magenta);opacity:1}50%{border-color:var(--cyan);opacity:0.85}}
-.price-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto;text-align:right;line-height:1.4}
-.price-meta .delta-up{color:var(--green)}.price-meta .delta-down{color:var(--red)}
-.chart-wrap{position:relative;height:90px;margin:4px 0}
-.chart-wrap canvas{width:100%!important;height:100%!important}
-.links{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border:1px solid var(--border);background:rgba(0,255,224,0.04);color:var(--cyan);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;transition:all .25s ease;border-radius:3px}
-.link.eu{color:var(--cyan);border-color:rgba(0,255,224,0.35);background:rgba(0,255,224,0.05)}
-.link.ww{color:var(--magenta);border-color:rgba(255,46,196,0.35);background:rgba(255,46,196,0.05)}
-.link.cm{color:var(--violet);border-color:rgba(138,43,255,0.35);background:rgba(138,43,255,0.05)}
-.link:hover{transform:translateY(-1px)}
-.link.eu:hover{background:var(--cyan);color:#000;box-shadow:0 0 15px var(--cyan);border-color:var(--cyan)}
-.link.ww:hover{background:var(--magenta);color:#000;box-shadow:0 0 15px var(--magenta);border-color:var(--magenta)}
-.link.cm:hover{background:var(--violet);color:#fff;box-shadow:0 0 15px var(--violet);border-color:var(--violet)}
-.modal{position:fixed;inset:0;background:rgba(5,6,15,0.92);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
-.modal.active{display:flex}
-.modal-content{background:linear-gradient(135deg,#0a0f1e,#1a0b33);border:1px solid var(--magenta);box-shadow:0 0 60px rgba(255,46,196,0.3);border-radius:8px;padding:28px;max-width:480px;width:100%}
-.modal-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:14px;letter-spacing:3px;color:var(--cyan);margin-bottom:6px;text-transform:uppercase}
-.modal-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:20px;letter-spacing:1px;line-height:1.5}
-.modal-input{width:100%;background:#05060f;border:1px solid var(--cyan);color:var(--cyan);font-family:'Orbitron',sans-serif;font-weight:900;font-size:28px;padding:14px 18px;border-radius:4px;outline:none;letter-spacing:1px}
-.modal-input.url{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0;font-weight:400}
-.modal-input:focus{box-shadow:0 0 15px rgba(0,255,224,0.3)}
-.modal-actions{display:flex;gap:10px;margin-top:20px}
-.modal-btn{flex:1;background:transparent;border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11px;letter-spacing:2px;padding:12px;cursor:pointer;text-transform:uppercase;border-radius:3px;transition:all .2s ease}
-.modal-btn.primary{border-color:var(--cyan);color:var(--cyan)}
-.modal-btn.primary:hover{background:var(--cyan);color:#000}
-.modal-btn:hover{border-color:var(--magenta);color:var(--magenta)}
-@media(max-width:900px){.hero{grid-template-columns:1fr 1fr;gap:10px}.stat.main{grid-column:span 2}.cards{grid-template-columns:1fr}}
-@media(max-width:600px){
-.wrap{padding:16px 12px 40px}
-.topbar{flex-direction:column;align-items:stretch}
-.brand h1{font-size:16px;letter-spacing:2px}
-.hero{grid-template-columns:1fr}.stat.main{grid-column:auto}
-.stat .value{font-size:22px}.stat.main .value{font-size:32px}
-.card-inner{grid-template-columns:130px 1fr}
-.card-body{padding:14px}
-.card-name{font-size:14px}
-.price-main{font-size:20px}
-.price-block{gap:12px}
-.links{grid-template-columns:1fr 1fr;gap:5px}
-.links .link.cm{grid-column:span 2}
-.link{font-size:9px;padding:7px 6px}
-}
+body.ww{--accent:var(--magenta); --accent-rgb:255,46,196}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Rajdhani,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background-color:var(--bg);
+  background-image:linear-gradient(rgba(0,255,224,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,224,.05) 1px,transparent 1px);
+  background-size:48px 48px}
+a{color:var(--cyan)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:14px 20px 16px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:12px}
+.label{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);white-space:nowrap}
+.small{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.up{color:var(--green)} .down{color:var(--red)}
+
+/* Barre du haut */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 220px}
+.brand h1{margin:0;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:4px}
+.brand h1 span{color:var(--magenta)}
+.fresh{display:flex;align-items:center;gap:10px;padding:7px 12px;border:1px solid rgba(139,154,192,.35);border-radius:6px;font-family:var(--mono);font-size:11px;letter-spacing:1px}
+.fresh .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.fresh.ok{border-color:rgba(0,255,157,.35)} .fresh.ok .main{color:var(--green)}
+.fresh.ok .dot{background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s ease-in-out infinite}
+.fresh.stale{border-color:rgba(255,228,54,.4)} .fresh.stale .main{color:var(--yellow)} .fresh.stale .dot{background:var(--yellow)}
+.fresh.ko{border-color:rgba(255,92,124,.45)} .fresh.ko .main{color:var(--red)} .fresh.ko .dot{background:var(--red)}
+.seg{display:flex;padding:3px;border:1px solid rgba(0,255,224,.25);border-radius:8px;background:rgba(0,0,0,.35)}
+.seg button{min-height:38px;min-width:88px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-family:var(--display);font-size:12px;letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-pressed="true"][data-m="eu"]{background:var(--cyan);color:var(--bg);font-weight:700}
+.seg button[aria-pressed="true"][data-m="ww"]{background:var(--magenta);color:var(--bg);font-weight:700}
+
+/* Journal défilant */
+.tick{display:flex;align-items:center;height:30px;border:1px solid rgba(0,255,224,.16);border-radius:6px;background:rgba(10,15,30,.6);overflow:hidden;font-family:var(--mono);font-size:11px}
+.tick .tag{flex-shrink:0;align-self:stretch;display:flex;align-items:center;padding:0 12px;background:rgba(0,255,224,.12);color:var(--cyan);letter-spacing:2px;font-weight:700}
+.tick .view{flex:1;min-width:0;overflow:hidden}
+.tick .track{display:flex;gap:40px;width:max-content;padding-left:20px;white-space:nowrap;animation:tick 60s linear infinite}
+.tick .t{color:var(--muted)} .tick .n{color:var(--text)} .tick .eu{color:var(--cyan)} .tick .ww{color:var(--magenta)}
+
+/* Résumé */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.stat{padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat.row{flex-direction:row;align-items:center;gap:12px}
+.big{font-family:var(--display);font-weight:900;font-size:28px;color:var(--accent);text-shadow:0 0 18px rgba(var(--accent-rgb),.4);transition:color .3s}
+.mid{font-family:var(--display);font-weight:700;font-size:24px;white-space:nowrap}
+.tot-spark{width:96px;height:40px;overflow:visible;flex-shrink:0}
+.tot-spark polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.shares{display:flex;gap:3px;height:26px}
+.shares div{display:flex;align-items:center;justify-content:center;border-radius:3px;font-family:var(--display);font-weight:700;font-size:10px;min-width:0;overflow:hidden}
+
+/* Cartes */
+.grid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.scanbox{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;border-radius:10px}
+.scan{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,255,224,.5);box-shadow:0 0 18px 6px rgba(0,255,224,.18);animation:scan 7s linear infinite}
+.card{perspective:1400px;min-width:0}
+.inner{position:relative;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.inner.flipped{transform:rotateY(180deg)}
+.face{border-radius:10px;background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{display:flex;flex-direction:column;gap:8px;padding:11px;border:1px solid var(--line);transition:visibility 0s linear 0s}
+.inner.flipped .front{visibility:hidden;transition-delay:.35s}
+.back{position:absolute;inset:0;transform:rotateY(180deg);display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--accent);overflow:hidden;visibility:hidden;transition:visibility 0s linear .35s}
+.inner.flipped .back{visibility:visible;transition-delay:0s}
+.photo{position:relative;height:196px;padding:0;border:0;border-radius:8px;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%}
+.chip{position:absolute;z-index:2;padding:3px 6px;border-radius:4px;font-family:var(--mono);font-size:9px;letter-spacing:1px}
+.chip.rank{top:6px;left:6px;background:var(--cyan);color:var(--bg);font-family:var(--display);font-weight:900;font-size:11px;letter-spacing:0}
+.chip.share{bottom:6px;left:6px;background:rgba(5,6,15,.8);border:1px solid rgba(139,154,192,.5);color:var(--text)}
+.chip.more{bottom:6px;right:6px;background:rgba(5,6,15,.8);color:var(--cyan);display:flex;align-items:center;gap:4px}
+.slab{position:relative;display:block;height:184px;aspect-ratio:3/5;border-radius:6px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 22px rgba(0,255,224,.12);animation:float 8s ease-in-out infinite}
+.slab img{width:100%;height:100%;object-fit:cover;display:block}
+.slab .sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);animation:sheen 5s ease-in-out infinite}
+.slab .none{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:1px dashed rgba(255,46,196,.55);border-radius:6px;font-family:var(--mono);font-size:10px;color:var(--muted);padding:8px}
+.slab.missing img,.slab.missing .sheen{display:none} .slab.missing .none{display:flex}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.name{font-family:var(--display);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-family:var(--mono);font-size:10px;color:var(--magenta);white-space:nowrap}
+.set{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 0;border-top:1px dashed rgba(0,255,224,.2);border-bottom:1px dashed rgba(0,255,224,.2)}
+.p{padding:4px 6px;border-radius:6px;min-width:0;transition:background .3s}
+.p .label{font-size:9px;letter-spacing:1.5px}
+.p.eu .label,.p.eu .v{color:var(--cyan)} .p.ww .label,.p.ww .v{color:var(--magenta)}
+.p .v{font-family:var(--display);font-weight:700;font-size:19px;white-space:nowrap}
+.p.on{background:rgba(255,255,255,.06)}
+.range{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.range .lbl{color:var(--text);white-space:nowrap}
+.range .bar{position:relative;height:4px;margin-top:6px;border-radius:2px;background:rgba(139,154,192,.3)}
+.range .bar i{position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);transition:left .4s}
+.range .ends{display:flex;justify-content:space-between;margin-top:4px;white-space:nowrap}
+.spark{width:100%;height:36px;display:block;overflow:visible}
+.spark polyline{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.spark .eu{stroke:var(--cyan)} .spark .ww{stroke:var(--magenta)}
+.since{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;margin-top:3px}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.links a{min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:6px;text-decoration:none;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px}
+.links .eu{border:1px solid rgba(0,255,224,.35);color:var(--cyan)}
+.links .ww{border:1px solid rgba(255,46,196,.4);color:var(--magenta)}
+.links .cm{border:1px solid rgba(160,110,255,.45);color:var(--violet)}
+.links .eu:active{background:var(--cyan);color:var(--bg)} .links .ww:active{background:var(--magenta);color:var(--bg)} .links .cm:active{background:var(--violet);color:var(--bg)}
+
+/* Dos de carte */
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bhead .name{font-size:14px}
+.btn{min-height:44px;padding:0 10px;border:1px solid rgba(139,154,192,.5);border-radius:6px;background:transparent;font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer}
+.blabel{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--accent)}
+.listings{display:flex;flex-direction:column;gap:4px}
+.listings a{display:block;min-height:34px;padding:4px 7px;border-radius:5px;border:1px solid rgba(139,154,192,.18);background:rgba(255,255,255,.04);text-decoration:none;color:var(--text)}
+.listings a:active{border-color:var(--accent)}
+.listings .row1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.listings .pr{display:flex;align-items:center;gap:5px;font-family:var(--display);font-weight:700;font-size:13px}
+.listings .pr svg{color:var(--accent)}
+.listings .warn{font-family:var(--mono);font-size:9px;color:var(--yellow);border:1px solid rgba(255,228,54,.5);border-radius:3px;padding:1px 4px}
+.listings .tt{font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding-top:8px;border-top:1px dashed rgba(0,255,224,.2);font-family:var(--mono);font-size:10px}
+.facts .k{color:var(--muted)} .facts .val{font-size:12px}
+.cert{margin-top:auto;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(0,255,224,.35);border-radius:6px;text-decoration:none;color:var(--cyan);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px}
+
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes scan{0%{left:-12%}100%{left:104%}}
+@keyframes sheen{0%,100%{transform:translateX(-120%)}55%{transform:translateX(120%)}}
+@keyframes float{0%,100%{transform:perspective(900px) rotateY(-5deg) rotateX(2deg)}50%{transform:perspective(900px) rotateY(5deg) rotateX(-1deg)}}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="topbar">
-<div class="brand">
-<div class="logo"></div>
-<h1>PAPOU<span>//</span>VAULT</h1>
-</div>
-<div class="topbar-actions">
-<button class="btn btn-edit" id="editBtn">✎ Mode édition</button>
-</div>
+
+<header class="top">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="6" y="6" width="18" height="18" transform="rotate(45 15 15)" fill="none" stroke="#00ffe0" stroke-width="2"/><rect x="11" y="11" width="8" height="8" transform="rotate(45 15 15)" fill="#00ffe0"/></svg>
+    <h1>PAPOU<span>//</span>VAULT</h1>
+  </div>
+  <div class="fresh" id="fresh" role="status"><span class="dot"></span><span class="main" id="freshMain">CHARGEMENT…</span></div>
+  <div class="seg" role="group" aria-label="Marché affiché">
+    <button type="button" data-m="eu" aria-pressed="true">Europe</button>
+    <button type="button" data-m="ww" aria-pressed="false">Monde</button>
+  </div>
 </header>
-<section class="hero">
-<div class="stat main">
-<div class="stat-header">
-<div class="label">▸ Valeur Totale</div>
-<div class="market-toggle">
-<button class="mt-btn active" data-market="eu" type="button" aria-label="Europe">🇪🇺</button>
-<button class="mt-btn" data-market="ww" type="button" aria-label="Monde">🌎</button>
+
+<div class="tick" aria-label="Journal du dernier relevé">
+  <div class="tag">JOURNAL DU RELEVÉ</div>
+  <div class="view"><div class="track" id="track"></div></div>
 </div>
-</div>
-<div class="value" id="totalValue">€ 0</div>
-<div class="delta up" id="totalDelta">+0% (30j)</div>
-</div>
-<div class="stat">
-<div class="label">Cartes Gradées</div>
-<div class="value" id="cardCount">5</div>
-<div class="sub"></div>
-</div>
-<div class="stat">
-<div class="label">Top Performer (12M)</div>
-<div class="value" id="topMover" style="font-size:16px;line-height:1.2">—</div>
-<div class="delta up" id="topMoverDelta">—</div>
-</div>
-<div class="stat">
-<div class="label">Valeur Moyenne</div>
-<div class="value" id="avgValue">€ 0</div>
-<div class="sub">par carte</div>
-</div>
+
+<section class="stats" aria-label="Résumé">
+  <div class="stat row">
+    <div style="flex:1;min-width:0">
+      <div class="label" id="totalLabel">VALEUR TOTALE · EUROPE</div>
+      <div class="big" id="total">—</div>
+      <div class="small"><span id="totalDelta">—</span> <span id="totalSince"></span></div>
+    </div>
+    <svg class="tot-spark" viewBox="0 0 96 40" preserveAspectRatio="none" role="img" aria-label="Évolution de la valeur totale"><polyline id="totPts" points=""/></svg>
+  </div>
+  <div class="stat">
+    <div class="label">OÙ VENDRE · PLUS GROS ÉCART</div>
+    <div class="mid" id="gapBig">—</div>
+    <div class="small" id="gapSmall">—</div>
+  </div>
+  <div class="stat">
+    <div class="label">RÉPARTITION DU COFFRE</div>
+    <div class="shares" id="shares"></div>
+    <div class="small" id="shareNote">—</div>
+  </div>
 </section>
-<h2 class="section-title">Collection <span class="line"></span></h2>
-<div class="cards" id="cardsGrid"></div>
+
+<main class="grid" id="grid" aria-label="Collection">
+  <div class="scanbox" aria-hidden="true"><div class="scan"></div></div>
+</main>
+
 </div>
-<div class="modal" id="editModal">
-<div class="modal-content">
-<div class="modal-title" id="modalTitle">Modifier</div>
-<div class="modal-sub" id="modalSub">—</div>
-<input type="number" class="modal-input" id="modalInput" step="1" min="0" style="display:none">
-<input type="url" class="modal-input url" id="modalInputUrl" placeholder="https://..." style="display:none">
-<div class="modal-actions">
-<button class="modal-btn" id="modalCancel">Annuler</button>
-<button class="modal-btn primary" id="modalSave">Sauvegarder</button>
-</div>
-</div>
-</div>
+
 <script>
-/* ═══════════════════════════════════════════════════════════════════
-   5 CARTES — Liens eBay 🇪🇺 (Europe) + 🌎 (Monde) fournis par Luc
-   Les URLs sont stockées telles quelles, zéro modif de caractère.
-   ═══════════════════════════════════════════════════════════════════ */
+/* Les prix sont relevés chaque jour par le GitHub Action du repo cgform-source/Poke.
+   La page les lit sur GitHub Pages : le site Netlify n'a pas besoin d'être redéployé. */
+const PRICES_URL = 'https://cgform-source.github.io/Poke/prices.json';
+const PHOTO_FALLBACK = 'https://cgform-source.github.io/Poke/';
+
 const CARDS = [
-  {
-    id: 'charizard-v-ssv', cert: '145866913',
-    name: 'Dracaufeu V', nameAlt: 'Charizard V',
-    set: 'Shiny Star V (S4a) • 2020 • JP',
-    num: '307/190 SSR',
-    image: 'https://www.psacard.com/cert/145866913/psa/image/57DoD5MGc0a45T7rZvOBbw',
-    price_eu: null, price_ww: null,
-    history_eu: [],
-    history_ww: [],
-    ebayEuUrl: 'https://www.ebay.fr/sch/i.html?_nkw=PSA+10+Charizard+V+307%2F190+Shiny+Star+V+Japanese&_sacat=0&_from=R40&_trksid=m570.l1313&_odkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&_osacat=0&_sop=13&LH_PrefLoc=3&LH_Sold=1',
-    ebayWwUrl: 'https://www.ebay.fr/sch/i.html?_nkw=PSA+10+Charizard+V+307%2F190+Shiny+Star+V+Japanese&_sacat=0&_from=R40&_sop=13&LH_Sold=1&rt=nc&LH_PrefLoc=2',
-    cardmarketUrl: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Shiny-Star-V/Charizard-V-s4a307?language=7'
-  },
-  {
-    id: 'mentali-v-eh', cert: '95360955',
-    name: 'Mentali V', nameAlt: 'Espeon V',
-    set: 'Eevee Heroes (S6a) • 2021 • JP',
-    num: '081/069 SAR',
-    image: 'https://www.psacard.com/cert/95360955/psa/image/vWfFGLoOfkGbq605JlutgQ',
-    price_eu: null, price_ww: null,
-    history_eu: [],
-    history_ww: [],
-    ebayEuUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Espeon+V+081%2F069+Eevee+Heroes+Japanese&LH_Sold=1&LH_Complete=1&_sop=13&rt=nc&LH_PrefLoc=3',
-    ebayWwUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Espeon+V+081%2F069+Eevee+Heroes+Japanese&LH_Sold=1&LH_Complete=1&_sop=13&rt=nc&LH_PrefLoc=2',
-    cardmarketUrl: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Eevee-Heroes/Espeon-V-V3-s6a081?language=7'
-  },
-  {
-    id: 'dracaufeu-ex-151', cert: '102215566',
-    name: 'Dracaufeu ex', nameAlt: 'Charizard ex',
-    set: 'Pokémon 151 (SV2a) • 2023 • JP',
-    num: '201/165 SAR',
-    image: 'https://www.psacard.com/cert/102215566/psa/image/VCCjBrZ3AES-hPUcUnHh2Q',
-    price_eu: null, price_ww: null,
-    history_eu: [],
-    history_ww: [],
-    ebayEuUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Charizard+ex+201%2F165+SV2a+151+Japanese&LH_Sold=1&LH_PrefLoc=3&_sop=13&rt=nc',
-    ebayWwUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Charizard+ex+201%2F165+SV2a+151+Japanese&LH_Sold=1&_sop=13&LH_PrefLoc=2&rt=nc',
-    cardmarketUrl: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Pokemon-Card-151/Charizard-ex-V3-sv2a201?language=7'
-  },
-  {
-    id: 'pikachu-ex-sv8', cert: '102618365',
-    name: 'Pikachu ex', nameAlt: 'Pikachu ex',
-    set: 'Super Electric Breaker (SV8) • 2024 • JP',
-    num: '132/106 SAR',
-    image: 'https://www.psacard.com/cert/102618365/psa/image/sLvYjXjxt0yZrUKGPYGTDw',
-    price_eu: null, price_ww: null,
-    history_eu: [],
-    history_ww: [],
-    ebayEuUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Pikachu+ex+132%2F106+SV8+Super+Electric+Breaker+Japanese&LH_Sold=1&_sop=13&rt=nc&LH_PrefLoc=3',
-    ebayWwUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Pikachu+ex+132%2F106+SV8+Super+Electric+Breaker+Japanese&LH_Sold=1&_sop=13&rt=nc&LH_PrefLoc=2',
-    cardmarketUrl: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Super-Electric-Breaker/Pikachu-ex-V3-sv8132?language=7'
-  },
-  {
-    id: 'umbreon-ex-sv8a', cert: '109838459',
-    name: 'Noctali ex', nameAlt: 'Umbreon ex',
-    set: 'Terastal Festival (SV8a) • 2024 • JP',
-    num: '217/187 SAR',
-    image: 'https://www.psacard.com/cert/109838459/psa/image/Ure9Ck43B0KUOT_Bfgneeg',
-    price_eu: null, price_ww: null,
-    history_eu: [],
-    history_ww: [],
-    ebayEuUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&LH_Sold=1&_sop=13&LH_PrefLoc=3&rt=nc&LH_Complete=1',
-    ebayWwUrl: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&LH_Sold=1&_sop=13&rt=nc&LH_PrefLoc=2',
-    cardmarketUrl: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Terastal-Festival-ex/Umbreon-ex-V2-sv8a217?language=7'
-  }
+  { id: 'charizard-v-ssv', name: 'Dracaufeu V', num: '307/190 SSR', set: 'Shiny Star V · 2020 · JP', cert: '145866913',
+    eu: 'https://www.ebay.fr/sch/i.html?_nkw=PSA+10+Charizard+V+307%2F190+Shiny+Star+V+Japanese&_sacat=0&_from=R40&_trksid=m570.l1313&_odkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&_osacat=0&_sop=13&LH_PrefLoc=3&LH_Sold=1',
+    ww: 'https://www.ebay.fr/sch/i.html?_nkw=PSA+10+Charizard+V+307%2F190+Shiny+Star+V+Japanese&_sacat=0&_from=R40&_sop=13&LH_Sold=1&rt=nc&LH_PrefLoc=2',
+    cm: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Shiny-Star-V/Charizard-V-s4a307?language=7' },
+  { id: 'mentali-v-eh', name: 'Mentali V', num: '081/069 SAR', set: 'Eevee Heroes · 2021 · JP', cert: '95360955',
+    eu: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Espeon+V+081%2F069+Eevee+Heroes+Japanese&LH_Sold=1&LH_Complete=1&_sop=13&rt=nc&LH_PrefLoc=3',
+    ww: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Espeon+V+081%2F069+Eevee+Heroes+Japanese&LH_Sold=1&LH_Complete=1&_sop=13&rt=nc&LH_PrefLoc=2',
+    cm: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Eevee-Heroes/Espeon-V-V3-s6a081?language=7' },
+  { id: 'dracaufeu-ex-151', name: 'Dracaufeu ex', num: '201/165 SAR', set: 'Pokémon 151 · 2023 · JP', cert: '102215566',
+    eu: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Charizard+ex+201%2F165+SV2a+151+Japanese&LH_Sold=1&LH_PrefLoc=3&_sop=13&rt=nc',
+    ww: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Charizard+ex+201%2F165+SV2a+151+Japanese&LH_Sold=1&_sop=13&LH_PrefLoc=2&rt=nc',
+    cm: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Pokemon-Card-151/Charizard-ex-V3-sv2a201?language=7' },
+  { id: 'pikachu-ex-sv8', name: 'Pikachu ex', num: '132/106 SAR', set: 'Super Electric Breaker · 2024', cert: '102618365',
+    eu: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Pikachu+ex+132%2F106+SV8+Super+Electric+Breaker+Japanese&LH_Sold=1&_sop=13&rt=nc&LH_PrefLoc=3',
+    ww: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Pikachu+ex+132%2F106+SV8+Super+Electric+Breaker+Japanese&LH_Sold=1&_sop=13&rt=nc&LH_PrefLoc=2',
+    cm: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Super-Electric-Breaker/Pikachu-ex-V3-sv8132?language=7' },
+  { id: 'umbreon-ex-sv8a', name: 'Noctali ex', num: '217/187 SAR', set: 'Terastal Festival · 2024', cert: '109838459',
+    eu: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&LH_Sold=1&_sop=13&LH_PrefLoc=3&rt=nc&LH_Complete=1',
+    ww: 'https://www.ebay.fr/sch/i.html?_from=R40&_nkw=PSA+10+Umbreon+ex+217%2F187+SV8a+Terastal+Festival+Japanese&LH_Sold=1&_sop=13&rt=nc&LH_PrefLoc=2',
+    cm: 'https://www.cardmarket.com/fr/Pokemon/Products/Singles/Terastal-Festival-ex/Umbreon-ex-V2-sv8a217?language=7' }
 ];
 
-const STORAGE_KEY = 'pkmn-vault-v4';
-let editMode = false;
-let currentEdit = { card: null, field: null };
+const MARKET_KEY = 'papou-market';
+let market = 'eu';
+try { if (localStorage.getItem(MARKET_KEY) === 'ww') market = 'ww'; } catch (e) {}
+let DATA = null;
+let flippedId = null;
 
-/* Charge prices.json (donnees du GitHub Action) puis localStorage (overrides manuels). */
-async function loadData() {
-  try {
-    const r = await fetch('prices.json?t=' + Date.now(), { cache: 'no-store' });
-    if (r.ok) {
-      const remote = await r.json();
-      if (remote && remote.cards) {
-        CARDS.forEach(c => {
-          const rc = remote.cards[c.id];
-          if (!rc) return;
-          // Nouveau format multi-marche - on garde juste les vrais points (pas de pad)
-          if (typeof rc.price_eu === 'number') c.price_eu = rc.price_eu;
-          if (typeof rc.price_ww === 'number') c.price_ww = rc.price_ww;
-          if (Array.isArray(rc.history_eu)) {
-            c.history_eu = rc.history_eu.slice(-11);
-          }
-          if (Array.isArray(rc.history_ww)) {
-            c.history_ww = rc.history_ww.slice(-11);
-          }
-          // Retro-compat ancien format (price + history) → applique sur EU
-          if (typeof rc.price_eu !== 'number' && typeof rc.price === 'number') {
-            c.price_eu = rc.price;
-          }
-          if ((!Array.isArray(rc.history_eu) || !rc.history_eu.length) && Array.isArray(rc.history) && rc.history.length) {
-            c.history_eu = rc.history.slice(-11);
-          }
-          c._remoteUpdate = rc.last_update;
-          c._salesCountEu = rc.sales_count_eu;
-          c._salesCountWw = rc.sales_count_ww;
-        });
-        window._lastGlobalUpdate = remote.last_update;
-      }
-    }
-  } catch (e) {
-    console.log('prices.json non disponible, données locales conservées');
+const eur = (v) => (typeof v === 'number' && isFinite(v)) ? '€ ' + Math.round(v).toLocaleString('fr-FR') : '—';
+const pct = (a, b) => (a && b) ? (b - a) / a * 100 : null;
+const fmtPct = (p) => p == null ? '—' : (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(1).replace('.', ',') + ' %';
+const cls = (p) => p == null ? '' : (p >= 0 ? 'up' : 'down');
+const dShort = (iso) => { if (!iso) return ''; const d = new Date(iso.length === 10 ? iso + 'T12:00:00Z' : iso); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
+const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const ICON_OUT = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+const ICON_FLIP = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/></svg>';
+const LOC = { eu: '&LH_PrefLoc=3', ww: '&LH_PrefLoc=2' };
+
+function series(rc, m) {
+  const dated = Array.isArray(rc['history_' + m + '_dated']) ? rc['history_' + m + '_dated'].filter((x) => typeof x.p === 'number') : [];
+  let pts = dated.map((x) => ({ d: x.d, p: x.p }));
+  if (!pts.length && Array.isArray(rc['history_' + m])) pts = rc['history_' + m].map((p) => ({ d: null, p }));
+  const cur = rc['price_' + m];
+  if (typeof cur === 'number' && (!pts.length || pts[pts.length - 1].p !== cur)) pts.push({ d: null, p: cur });
+  return pts;
+}
+function polyline(vals, lo, hi, w, h) {
+  if (vals.length < 2) return '';
+  const span = hi - lo || 1;
+  return vals.map((v, i) => (i * w / (vals.length - 1)).toFixed(1) + ',' + (h - 2 - (v - lo) / span * (h - 6)).toFixed(1)).join(' ');
+}
+function salesOf(rc, m) {
+  return (Array.isArray(rc['sales_' + m]) ? rc['sales_' + m] : []).filter((s) => typeof s.price === 'number').slice().sort((a, b) => a.price - b.price);
+}
+function listingUrl(s, m) {
+  if (s.url && /^https:\/\/([a-z0-9-]+\.)*ebay\.[a-z.]+\//i.test(s.url)) return s.url;
+  return 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(s.title || '') + '&_sop=15' + LOC[m];
+}
+
+function renderFresh() {
+  const box = document.getElementById('fresh');
+  const main = document.getElementById('freshMain');
+  if (!DATA) { box.className = 'fresh ko'; main.textContent = 'PRIX INDISPONIBLES'; return; }
+  const ebay = (DATA.sources && DATA.sources.ebay) || null;
+  const when = DATA.last_success ? new Date(DATA.last_success) : null;
+  const stamp = when ? when.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).toUpperCase() + ' ' + when.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const age = when ? (Date.now() - when.getTime()) / 86400000 : Infinity;
+  if (ebay && ebay.ok === false) { box.className = 'fresh ko'; main.textContent = 'RELEVÉ EN ÉCHEC' + (stamp ? ' · PRIX DU ' + stamp : ''); }
+  else if (age > 2) { box.className = 'fresh stale'; main.textContent = 'PRIX DU ' + stamp + ' · PAS À JOUR'; }
+  else { box.className = 'fresh ok'; main.textContent = 'PRIX À JOUR · ' + stamp; }
+  box.title = ebay && ebay.detail ? ebay.detail : '';
+}
+
+function render() {
+  document.body.classList.toggle('ww', market === 'ww');
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === market)));
+  renderFresh();
+
+  const rows = CARDS.map((c) => {
+    const rc = (DATA && DATA.cards && DATA.cards[c.id]) || {};
+    return { c, rc, eu: series(rc, 'eu'), ww: series(rc, 'ww') };
+  });
+  const cur = (r, m) => { const s = r[m]; return s.length ? s[s.length - 1].p : null; };
+  const prev = (r, m) => { const s = r[m]; return s.length > 1 ? s[s.length - 2].p : null; };
+
+  /* Valeur totale + mini-courbe */
+  const tot = rows.reduce((s, r) => s + (cur(r, market) || 0), 0);
+  const totPrev = rows.every((r) => prev(r, market) != null) ? rows.reduce((s, r) => s + prev(r, market), 0) : null;
+  const ref = rows[0] ? rows[0][market] : [];
+  const prevDate = ref.length > 1 ? ref[ref.length - 2].d : null;
+  document.getElementById('totalLabel').textContent = 'VALEUR TOTALE · ' + (market === 'eu' ? 'EUROPE' : 'MONDE');
+  document.getElementById('total').textContent = eur(tot);
+  const td = pct(totPrev, tot);
+  const tdEl = document.getElementById('totalDelta'); tdEl.textContent = fmtPct(td); tdEl.className = cls(td);
+  document.getElementById('totalSince').textContent = prevDate ? 'vs ' + dShort(prevDate) : '';
+  const n = Math.min.apply(null, rows.map((r) => r[market].length));
+  const totals = [];
+  for (let i = 0; i < n; i++) totals.push(rows.reduce((s, r) => s + r[market][r[market].length - n + i].p, 0));
+  document.getElementById('totPts').setAttribute('points', polyline(totals, Math.min.apply(null, totals), Math.max.apply(null, totals), 96, 40));
+
+  /* Où vendre */
+  const gaps = rows.filter((r) => cur(r, 'eu') && cur(r, 'ww')).map((r) => ({ name: r.c.name, g: cur(r, 'ww') - cur(r, 'eu') })).sort((a, b) => Math.abs(b.g) - Math.abs(a.g));
+  if (gaps.length) {
+    document.getElementById('gapBig').textContent = '+ ' + eur(Math.abs(gaps[0].g));
+    document.getElementById('gapSmall').textContent = gaps[0].name + ' · mieux coté côté ' + (gaps[0].g >= 0 ? 'Monde' : 'Europe');
   }
 
-  // Overrides manuels via localStorage
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    CARDS.forEach(c => {
-      const s = saved[c.id];
-      if (!s) return;
-      if (typeof s.image === 'string' && s.image) c.image = s.image;
-      if (typeof s.price_eu === 'number') {
-        c.price_eu = s.price_eu;
-        c.history_eu = (Array.isArray(c.history_eu) && c.history_eu.length > 0)
-          ? [...c.history_eu.slice(0, -1), s.price_eu]
-          : [s.price_eu];
-      }
-      if (typeof s.price_ww === 'number') {
-        c.price_ww = s.price_ww;
-        c.history_ww = (Array.isArray(c.history_ww) && c.history_ww.length > 0)
-          ? [...c.history_ww.slice(0, -1), s.price_ww]
-          : [s.price_ww];
-      }
-    });
-  } catch(e) { console.error(e); }
-}
-
-function save(cardId, field, value) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    saved[cardId] = saved[cardId] || {};
-    saved[cardId][field] = value;
-    saved[cardId].updated = Date.now();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-  } catch(e) { console.error(e); }
-}
-
-const fmt = (n) => '€ ' + Math.round(n).toLocaleString('fr-FR').replace(/,/g,' ');
-const pct = (o, n) => ((n - o) / o * 100);
-function safeDelta(history, currentPrice) {
-  // Renvoie {value, str, cls} ou null si pas assez de donnees
-  if (!Array.isArray(history) || history.length < 2 || !currentPrice) return null;
-  const old = history[history.length - 2];
-  if (!old) return null;
-  const v = pct(old, currentPrice);
-  return {
-    value: v,
-    str: (v >= 0 ? '+' : '') + v.toFixed(1) + '%',
-    cls: v >= 0 ? 'delta-up' : 'delta-down'
-  };
-}
-
-function renderCards() {
-  const grid = document.getElementById('cardsGrid');
-  grid.innerHTML = CARDS.map((c, i) => {
-    const d30 = safeDelta(c.history_eu, c.price_eu);
-    const d12raw = (Array.isArray(c.history_eu) && c.history_eu.length >= 2 && c.price_eu) ? pct(c.history_eu[0], c.price_eu) : null;
-    const s30eu = d30 ? d30.str : '—';
-    const s12eu = d12raw !== null ? ((d12raw >= 0 ? '+' : '') + d12raw.toFixed(1) + '%') : '—';
-    const cls30 = d30 ? d30.cls : '';
-    const cls12 = d12raw !== null ? (d12raw >= 0 ? 'delta-up' : 'delta-down') : '';
-    const psaUrl = `https://www.psacard.com/cert/${c.cert}/psa`;
-    const rank = String(i + 1).padStart(2, '0');
-    const hasImg = c.image && c.image.trim();
-    const priceEuStr = (c.price_eu && c.price_eu > 0) ? c.price_eu.toLocaleString('fr-FR') : '—';
-    const priceWwStr = (c.price_ww && c.price_ww > 0) ? c.price_ww.toLocaleString('fr-FR') : '—';
-    const emptyEu = priceEuStr === '—' ? 'empty' : '';
-    const emptyWw = priceWwStr === '—' ? 'empty' : '';
-
-    return `
-<article class="card" data-id="${c.id}">
-<div class="card-inner">
-<div class="slab" data-card="${c.id}">
-<div class="rank">#${rank}</div>
-${hasImg ? `<img src="${c.image}" alt="${c.name}" referrerpolicy="no-referrer" onerror="this.style.display='none';const fb=this.nextElementSibling;if(fb)fb.style.display='flex';">` : ''}
-<div class="slab-fallback" style="${hasImg ? 'display:none' : ''}">${c.nameAlt}<br><span style="font-size:9px;opacity:0.6;margin-top:8px;letter-spacing:3px">PSA 10 • CERT ${c.cert}</span></div>
-<div class="slab-holo"></div>
-</div>
-<div class="card-body">
-<div class="card-head">
-<div>
-<div class="card-name">${c.name}</div>
-<div class="card-set">${c.set}</div>
-<div class="cert-badge">▸ <a href="${psaUrl}" target="_blank" rel="noopener">cert #${c.cert}</a></div>
-</div>
-<div class="card-num">${c.num}</div>
-</div>
-<div class="price-block">
-<div class="price-col eu">
-<div class="price-label">🇪🇺 Europe</div>
-<div class="price-main ${emptyEu}" data-card="${c.id}" data-market="eu" title="Mode édition : clique pour modifier"><span class="cur">€</span>${priceEuStr}</div>
-</div>
-<div class="price-col ww">
-<div class="price-label">🌎 Monde</div>
-<div class="price-main ${emptyWw}" data-card="${c.id}" data-market="ww" title="Mode édition : clique pour modifier"><span class="cur">€</span>${priceWwStr}</div>
-</div>
-<div class="price-meta">
-<div>30j 🇪🇺 <span class="${cls30}">${s30eu}</span></div>
-<div>12M 🇪🇺 <span class="${cls12}">${s12eu}</span></div>
-</div>
-</div>
-<div class="chart-wrap"><canvas id="chart-${c.id}"></canvas></div>
-<div class="links">
-<a class="link eu" href="${c.ebayEuUrl}" target="_blank" rel="noopener">🇪🇺 eBay</a>
-<a class="link ww" href="${c.ebayWwUrl}" target="_blank" rel="noopener">🌎 eBay</a>
-<a class="link cm" href="${c.cardmarketUrl}" target="_blank" rel="noopener">▸ Cardmarket</a>
-</div>
-</div>
-</div>
-</article>`;
+  /* Répartition */
+  const ops = [1, .8, .62, .3, .18];
+  const shareEl = document.getElementById('shares');
+  shareEl.innerHTML = rows.map((r, i) => {
+    const p = tot ? (cur(r, market) || 0) / tot * 100 : 0;
+    return `<div style="width:${p.toFixed(1)}%;background:rgba(var(--accent-rgb),${ops[i] || .15});color:${i < 3 ? 'var(--bg)' : 'var(--text)'}" title="${esc(r.c.name)} ${Math.round(p)} %">${String(i + 1).padStart(2, '0')}</div>`;
   }).join('');
+  const biggest = rows.map((r) => ({ name: r.c.name, p: tot ? (cur(r, market) || 0) / tot * 100 : 0 })).sort((a, b) => b.p - a.p)[0];
+  if (biggest) document.getElementById('shareNote').textContent = biggest.name + ' pèse ' + Math.round(biggest.p) + ' % du coffre';
 
-  CARDS.forEach(c => drawChart(c));
+  /* Journal */
+  const when = DATA && DATA.last_success ? new Date(DATA.last_success).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+  const kind = (r, m) => (r.rc['source_' + m] && r.rc['source_' + m].basis === 'ventes') ? 'ventes' : 'annonces';
+  const items = [];
+  rows.forEach((r) => ['eu', 'ww'].forEach((m) => {
+    items.push(`<span><span class="t">${when}</span> <span class="n">${esc(r.c.name)}</span> <span class="${m}">${m === 'eu' ? 'Europe' : 'Monde'}</span> <span class="t">${(r.rc['sales_count_' + m] || 0)} ${kind(r, m)} · médiane ${eur(cur(r, m))}</span></span>`);
+  }));
+  document.getElementById('track').innerHTML = items.join('') + items.join('');
 
-  document.querySelectorAll('.price-main').forEach(el => {
-    el.addEventListener('click', () => {
-      if (!editMode) return;
-      openModal(el.dataset.card, 'price-' + el.dataset.market);
+  /* Cartes */
+  const grid = document.getElementById('grid');
+  grid.querySelectorAll('.card').forEach((x) => x.remove());
+  rows.forEach((r, i) => {
+    const { c, rc } = r;
+    const all = r.eu.concat(r.ww).map((x) => x.p);
+    const lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    const s = r[market];
+    const med = cur(r, market);
+    const d = s.length > 1 ? pct(s[0].p, med) : null;
+    const since = s[0] && s[0].d ? 'depuis ' + dShort(s[0].d) : 'depuis le début';
+    const sales = salesOf(rc, market);
+    const aLo = sales.length ? sales[0].price : null, aHi = sales.length ? sales[sales.length - 1].price : null;
+    const pos = (aLo != null && med != null) ? Math.max(0, Math.min(100, (med - aLo) / ((aHi - aLo) || 1) * 100)) : 50;
+    const g = (cur(r, 'ww') || 0) - (cur(r, 'eu') || 0);
+    const share = tot ? Math.round((med || 0) / tot * 100) : 0;
+    const delay = (-i * 1.6) + 's';
+    const kindTxt = kind(r, market);
+    const listings = sales.slice(0, 4).map((x) => `
+      <a href="${esc(listingUrl(x, market))}" target="_blank" rel="noopener">
+        <div class="row1"><span class="pr">${eur(x.price)}${ICON_OUT}</span>${med && x.price < 0.65 * med ? '<span class="warn">À VÉRIFIER</span>' : ''}</div>
+        <div class="tt">${esc(x.title || '')}</div>
+      </a>`).join('') || '<div class="small">Aucune annonce enregistrée</div>';
+
+    const art = document.createElement('article');
+    art.className = 'card';
+    art.innerHTML = `
+    <div class="inner${flippedId === c.id ? ' flipped' : ''}">
+      <div class="face front">
+        <button type="button" class="photo" data-flip aria-label="Voir le détail de ${esc(c.name)}">
+          <span class="chip rank">${String(i + 1).padStart(2, '0')}</span>
+          <span class="slab" style="animation-delay:${delay}">
+            <img src="photo-${c.id}.jpg" alt="${esc(c.name)} PSA 10, cert ${c.cert}" decoding="async">
+            <span class="sheen" aria-hidden="true" style="animation-delay:${delay}"></span>
+            <span class="none">PHOTO À AJOUTER<br>cert ${c.cert}</span>
+          </span>
+          <span class="chip share">${share} %</span>
+          <span class="chip more">${ICON_FLIP}DÉTAIL</span>
+        </button>
+        <div>
+          <div class="head"><div class="name">${esc(c.name)}</div><div class="num">${esc(c.num)}</div></div>
+          <div class="set">${esc(c.set)}</div>
+        </div>
+        <div class="prices">
+          <div class="p eu ${market === 'eu' ? 'on' : ''}"><div class="label">EUROPE</div><div class="v">${eur(cur(r, 'eu'))}</div></div>
+          <div class="p ww ${market === 'ww' ? 'on' : ''}"><div class="label">MONDE</div><div class="v">${eur(cur(r, 'ww'))}</div></div>
+        </div>
+        <div class="range">
+          <div class="lbl">FOURCHETTE · ${sales.length} ${kindTxt}</div>
+          <div class="bar"><i style="left:calc(${pos.toFixed(0)}% - 5px)"></i></div>
+          <div class="ends"><span>${eur(aLo)}</span><span>${eur(aHi)}</span></div>
+        </div>
+        <div>
+          <svg class="spark" viewBox="0 0 192 40" preserveAspectRatio="none" role="img" aria-label="Évolution ${esc(c.name)} : Europe et Monde">
+            <polyline class="ww" points="${polyline(r.ww.map((x) => x.p), lo, hi, 192, 40)}" stroke-width="${market === 'ww' ? 2.2 : 1.4}"/>
+            <polyline class="eu" points="${polyline(r.eu.map((x) => x.p), lo, hi, 192, 40)}" stroke-width="${market === 'eu' ? 2.2 : 1.4}"/>
+          </svg>
+          <div class="since"><span style="color:var(--muted)">${since}</span><span class="${cls(d)}">${fmtPct(d)}</span></div>
+        </div>
+        <div class="links">
+          <a class="eu" href="${c.eu}" target="_blank" rel="noopener" aria-label="eBay Europe ${esc(c.name)}">EU${ICON_OUT}</a>
+          <a class="ww" href="${c.ww}" target="_blank" rel="noopener" aria-label="eBay Monde ${esc(c.name)}">MONDE${ICON_OUT}</a>
+          <a class="cm" href="${c.cm}" target="_blank" rel="noopener" aria-label="Cardmarket ${esc(c.name)}">CM${ICON_OUT}</a>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="bhead"><div class="name">${esc(c.name)}</div><button type="button" class="btn" data-flip>RETOUR</button></div>
+        <div class="blabel">${kindTxt.toUpperCase()} LES MOINS CHÈRES · ${market === 'eu' ? 'EUROPE' : 'MONDE'}</div>
+        <div class="listings">${listings}</div>
+        <div class="facts">
+          <div><div class="k">PLUS HAUT</div><div class="val up">${eur(Math.max.apply(null, s.map((x) => x.p)))}</div></div>
+          <div><div class="k">PLUS BAS</div><div class="val down">${eur(Math.min.apply(null, s.map((x) => x.p)))}</div></div>
+          <div style="grid-column:span 2"><div class="k">MIEUX COTÉ</div><div class="val" style="color:${g >= 0 ? 'var(--magenta)' : 'var(--cyan)'}">+ ${eur(Math.abs(g))} côté ${g >= 0 ? 'Monde' : 'Europe'}</div></div>
+        </div>
+        <a class="cert" href="https://www.psacard.com/cert/${c.cert}/psa" target="_blank" rel="noopener">CERTIFICAT PSA ${c.cert}${ICON_OUT}</a>
+      </div>
+    </div>`;
+    art.querySelectorAll('[data-flip]').forEach((b) => b.addEventListener('click', () => {
+      const inner = art.querySelector('.inner');
+      const open = !inner.classList.contains('flipped');
+      document.querySelectorAll('.inner.flipped').forEach((x) => x.classList.remove('flipped'));
+      inner.classList.toggle('flipped', open);
+      flippedId = open ? c.id : null;
+    }));
+    const img = art.querySelector('img');
+    img.addEventListener('error', () => {
+      if (!img.dataset.gh) { img.dataset.gh = '1'; img.src = PHOTO_FALLBACK + 'photo-' + c.id + '.jpg'; return; }
+      img.closest('.slab').classList.add('missing');
     });
-  });
-  document.querySelectorAll('.slab').forEach(el => {
-    el.addEventListener('click', () => {
-      if (!editMode) return;
-      openModal(el.dataset.card, 'image');
-    });
+    grid.appendChild(art);
   });
 }
 
-function drawChart(card) {
-  const ctx = document.getElementById('chart-' + card.id);
-  if (!ctx) return;
-  // Construit les series : tout l'historique sauf le dernier (qui sera remplace par price)
-  // Si pas de price actuel, on prend juste l'historique tel quel.
-  const buildSeries = (history, price) => {
-    if (!Array.isArray(history) || history.length === 0) {
-      return (typeof price === 'number') ? [price] : [];
-    }
-    return (typeof price === 'number') ? [...history.slice(0, -1), price] : [...history];
-  };
-  const dataEu = buildSeries(card.history_eu, card.price_eu);
-  const dataWw = buildSeries(card.history_ww, card.price_ww);
-  const maxLen = Math.max(dataEu.length, dataWw.length);
-
-  // Pas assez de donnees pour tracer un graphe : on cache le canvas
-  if (maxLen < 2) {
-    ctx.style.display = 'none';
-    const wrap = ctx.closest('.chart-wrap');
-    if (wrap) {
-      wrap.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-size:10px;color:#6e7da6;letter-spacing:1px;text-align:center;padding:0 20px;">▸ Historique vide — données s\'accumulent à chaque scrape hebdo</div>';
-    }
-    return;
-  }
-
-  // Generer des labels relatifs : Now, -1, -2, ...
-  const labels = [];
-  for (let i = maxLen - 1; i >= 0; i--) {
-    labels.push(i === 0 ? 'Now' : `-${i}`);
-  }
-  labels.reverse();
-
-  const grdEu = ctx.getContext('2d').createLinearGradient(0, 0, 0, 90);
-  grdEu.addColorStop(0, 'rgba(0,255,224,0.25)');
-  grdEu.addColorStop(1, 'rgba(0,255,224,0)');
-
-  const grdWw = ctx.getContext('2d').createLinearGradient(0, 0, 0, 90);
-  grdWw.addColorStop(0, 'rgba(255,46,196,0.20)');
-  grdWw.addColorStop(1, 'rgba(255,46,196,0)');
-
-  // Pad avec null pour aligner les series sur la meme longueur (Chart.js gere null)
-  const padLeft = (arr, len) => {
-    if (arr.length >= len) return arr;
-    return [...Array(len - arr.length).fill(null), ...arr];
-  };
-  const dataEuPadded = padLeft(dataEu, maxLen);
-  const dataWwPadded = padLeft(dataWw, maxLen);
-
-  // Avec peu de points (< 4) on desactive le lissage spline pour eviter
-  // les artefacts visuels d'interpolation (courbe qui plonge artificiellement)
-  const lineTension = maxLen < 4 ? 0 : 0.35;
-
-  // Echelle Y intelligente : on calcule min/max sur les vraies valeurs
-  // et on ajoute un padding fixe (pas un % qui exagere les petites variations)
-  const allValues = [...dataEu, ...dataWw].filter(v => typeof v === 'number');
-  let yMin, yMax;
-  if (allValues.length) {
-    const dataMin = Math.min(...allValues);
-    const dataMax = Math.max(...allValues);
-    const range = dataMax - dataMin;
-    // Si la variation est faible (<5% de la valeur), on agrandit artificiellement
-    // l'echelle pour eviter une courbe collee aux bords
-    const minPad = Math.max(range * 0.5, dataMax * 0.03);
-    yMin = dataMin - minPad;
-    yMax = dataMax + minPad;
-  }
-
-  new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: '🇪🇺 EU', data: dataEuPadded, spanGaps: true,
-          borderColor: '#00ffe0', backgroundColor: grdEu,
-          fill: true, tension: lineTension, pointRadius: 0, pointHoverRadius: 5,
-          pointHoverBackgroundColor: '#fff', pointHoverBorderColor: '#00ffe0',
-          pointHoverBorderWidth: 2, borderWidth: 2
-        },
-        {
-          label: '🌎 WW', data: dataWwPadded, spanGaps: true,
-          borderColor: '#ff2ec4', backgroundColor: grdWw,
-          fill: true, tension: lineTension, pointRadius: 0, pointHoverRadius: 5,
-          pointHoverBackgroundColor: '#fff', pointHoverBorderColor: '#ff2ec4',
-          pointHoverBorderWidth: 2, borderWidth: 2
-        }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      animation: { duration: 1000, easing: 'easeOutQuart' },
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: 'rgba(5,6,15,0.95)', borderColor: '#00ffe0', borderWidth: 1,
-          titleFont: { family: 'JetBrains Mono', size: 10 },
-          bodyFont: { family: 'JetBrains Mono', size: 11, weight: 'bold' },
-          padding: 8,
-          callbacks: {
-            label: (ctx) => ctx.dataset.label + ' : € ' + ctx.raw
-          }
-        }
-      },
-      scales: {
-        x: { display: false },
-        y: { display: false, min: yMin, max: yMax }
-      }
-    }
-  });
-}
-
-const MARKET_KEY = 'pkmn-market-pref';
-let currentMarket = (() => {
-  try {
-    const m = localStorage.getItem(MARKET_KEY);
-    return (m === 'ww') ? 'ww' : 'eu';
-  } catch (e) { return 'eu'; }
-})();
-
-function renderStats() {
-  const sumPrev = (mk) => CARDS.reduce((s, c) => {
-    const h = c['history_' + mk];
-    if (!Array.isArray(h) || h.length < 2) return s + (c['price_' + mk] || 0);
-    return s + (h[h.length - 2] || 0);
-  }, 0);
-  const hasAnyHistory = (mk) => CARDS.some(c => Array.isArray(c['history_' + mk]) && c['history_' + mk].length >= 2);
-
-  const totalEu = CARDS.reduce((s, c) => s + (c.price_eu || 0), 0);
-  const totalWw = CARDS.reduce((s, c) => s + (c.price_ww || 0), 0);
-
-  const total = currentMarket === 'ww' ? totalWw : totalEu;
-  const totalOld = currentMarket === 'ww' ? sumPrev('ww') : sumPrev('eu');
-
-  const totalValueEl = document.getElementById('totalValue');
-  totalValueEl.textContent = fmt(total);
-  totalValueEl.classList.toggle('market-ww', currentMarket === 'ww');
-
-  const td = document.getElementById('totalDelta');
-  if (hasAnyHistory(currentMarket) && totalOld > 0) {
-    const totalDelta = pct(totalOld, total);
-    td.textContent = (totalDelta >= 0 ? '+' : '') + totalDelta.toFixed(1) + '% (30j)';
-    td.className = 'delta ' + (totalDelta >= 0 ? 'up' : 'down');
-  } else {
-    td.textContent = '— (en construction)';
-    td.className = 'delta';
-  }
-
-  const avgEl = document.getElementById('avgValue');
-  avgEl.textContent = fmt(total / CARDS.length);
-  avgEl.classList.toggle('market-ww', currentMarket === 'ww');
-
-  document.getElementById('cardCount').textContent = CARDS.length;
-
-  // Top performer : seulement si on a des historiques
-  const moversValid = CARDS
-    .filter(c => Array.isArray(c.history_eu) && c.history_eu.length >= 2 && c.price_eu)
-    .map(c => ({ name: c.name, delta: pct(c.history_eu[0], c.price_eu) }));
-  const tmEl = document.getElementById('topMover');
-  const tmd = document.getElementById('topMoverDelta');
-  if (moversValid.length) {
-    moversValid.sort((a, b) => b.delta - a.delta);
-    tmEl.textContent = moversValid[0].name;
-    tmd.textContent = (moversValid[0].delta >= 0 ? '+' : '') + moversValid[0].delta.toFixed(1) + '%';
-    tmd.className = 'delta ' + (moversValid[0].delta >= 0 ? 'up' : 'down');
-  } else {
-    tmEl.textContent = '—';
-    tmd.textContent = 'en attente';
-    tmd.className = 'delta';
-  }
-
-  // Sync visual state des boutons toggle
-  document.querySelectorAll('.mt-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.market === currentMarket);
-  });
-}
-
-function setMarket(market) {
-  if (market !== 'eu' && market !== 'ww') return;
-  if (market === currentMarket) return;
-  currentMarket = market;
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  market = b.dataset.m;
   try { localStorage.setItem(MARKET_KEY, market); } catch (e) {}
-  renderStats();
-}
+  render();
+}));
 
-function toggleEditMode() {
-  editMode = !editMode;
-  document.body.classList.toggle('editing', editMode);
-  const btn = document.getElementById('editBtn');
-  btn.classList.toggle('active', editMode);
-  btn.textContent = editMode ? '✓ Terminer' : '✎ Mode édition';
-}
-
-function openModal(cardId, field) {
-  const card = CARDS.find(c => c.id === cardId);
-  if (!card) return;
-  currentEdit = { card, field };
-  const priceInput = document.getElementById('modalInput');
-  const urlInput = document.getElementById('modalInputUrl');
-  priceInput.style.display = 'none';
-  urlInput.style.display = 'none';
-
-  if (field === 'price-eu') {
-    document.getElementById('modalTitle').textContent = '🇪🇺 ' + card.name + ' — ' + card.num;
-    document.getElementById('modalSub').textContent = 'Cote PSA 10 marché Europe (en €)';
-    priceInput.value = card.price_eu;
-    priceInput.style.display = 'block';
-    setTimeout(() => { priceInput.focus(); priceInput.select(); }, 50);
-  } else if (field === 'price-ww') {
-    document.getElementById('modalTitle').textContent = '🌎 ' + card.name + ' — ' + card.num;
-    document.getElementById('modalSub').textContent = 'Cote PSA 10 marché Monde (en €, conversion eBay)';
-    priceInput.value = card.price_ww;
-    priceInput.style.display = 'block';
-    setTimeout(() => { priceInput.focus(); priceInput.select(); }, 50);
-  } else if (field === 'image') {
-    document.getElementById('modalTitle').textContent = '📷 ' + card.name;
-    document.getElementById('modalSub').textContent = 'Colle l\'URL de la photo. Laisse vide pour retirer.';
-    urlInput.value = card.image || '';
-    urlInput.style.display = 'block';
-    setTimeout(() => { urlInput.focus(); urlInput.select(); }, 50);
+async function load() {
+  for (const u of [PRICES_URL, 'prices.json']) {
+    try {
+      const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) { DATA = await r.json(); break; }
+    } catch (e) {}
   }
-  document.getElementById('editModal').classList.add('active');
+  render();
 }
-
-function closeModal() {
-  document.getElementById('editModal').classList.remove('active');
-  currentEdit = { card: null, field: null };
-}
-
-function saveModal() {
-  if (!currentEdit.card) return closeModal();
-  const { card, field } = currentEdit;
-  if (field === 'price-eu') {
-    const val = parseFloat(document.getElementById('modalInput').value);
-    if (isNaN(val) || val < 0) return;
-    card.price_eu = Math.round(val);
-    // Append a l'historique si il existe deja, sinon initialise avec ce point
-    if (Array.isArray(card.history_eu) && card.history_eu.length > 0) {
-      card.history_eu = [...card.history_eu.slice(0, -1), card.price_eu];
-    } else {
-      card.history_eu = [card.price_eu];
-    }
-    save(card.id, 'price_eu', card.price_eu);
-  } else if (field === 'price-ww') {
-    const val = parseFloat(document.getElementById('modalInput').value);
-    if (isNaN(val) || val < 0) return;
-    card.price_ww = Math.round(val);
-    if (Array.isArray(card.history_ww) && card.history_ww.length > 0) {
-      card.history_ww = [...card.history_ww.slice(0, -1), card.price_ww];
-    } else {
-      card.history_ww = [card.price_ww];
-    }
-    save(card.id, 'price_ww', card.price_ww);
-  } else if (field === 'image') {
-    const url = document.getElementById('modalInputUrl').value.trim();
-    card.image = url;
-    save(card.id, 'image', url);
-  }
-  renderStats();
-  renderCards();
-  closeModal();
-}
-
-document.getElementById('editBtn').addEventListener('click', toggleEditMode);
-document.getElementById('modalCancel').addEventListener('click', closeModal);
-document.getElementById('modalSave').addEventListener('click', saveModal);
-document.getElementById('editModal').addEventListener('click', (e) => { if (e.target.id === 'editModal') closeModal(); });
-document.getElementById('modalInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveModal(); if (e.key === 'Escape') closeModal(); });
-document.getElementById('modalInputUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveModal(); if (e.key === 'Escape') closeModal(); });
-
-document.querySelectorAll('.mt-btn').forEach(btn => {
-  btn.addEventListener('click', () => setMarket(btn.dataset.market));
-});
-
-(async () => {
-  await loadData();
-  renderStats();
-  renderCards();
-})();
+load();
+setInterval(load, 30 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
 </body>
 </html>
