@@ -126,6 +126,7 @@ button{font:inherit;color:inherit}
 .listings .row1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .listings .pr{display:flex;align-items:center;gap:5px;font-family:var(--display);font-weight:700;font-size:13px}
 .listings .pr svg{color:var(--accent)}
+.listings .bids{font-family:var(--mono);font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 4px}
 .listings .warn{font-family:var(--mono);font-size:9px;color:var(--yellow);border:1px solid rgba(255,228,54,.5);border-radius:3px;padding:1px 4px}
 .listings .tt{font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding-top:8px;border-top:1px dashed rgba(0,255,224,.2);font-family:var(--mono);font-size:10px}
@@ -245,6 +246,16 @@ function polyline(vals, lo, hi, w, h) {
   const span = hi - lo || 1;
   return vals.map((v, i) => (i * w / (vals.length - 1)).toFixed(1) + ',' + (h - 2 - (v - lo) / span * (h - 6)).toFixed(1)).join(' ');
 }
+const BASIS = {
+  ventes: ['ventes', 'VENTES CONCLUES'],
+  'ventes-ppt': ['ventes', 'VENTES CONCLUES'],
+  encheres: ['enchères', 'ENCHÈRES DISPUTÉES · FIN SOUS 12 H'],
+  annonces: ['annonces', 'ACHATS IMMÉDIATS · QUART LE MOINS CHER'],
+};
+function basisOf(rc, m) {
+  const src = rc['source_' + m];
+  return (src && BASIS[src.basis]) ? src.basis : 'annonces';
+}
 function salesOf(rc, m) {
   return (Array.isArray(rc['sales_' + m]) ? rc['sales_' + m] : []).filter((s) => typeof s.price === 'number').slice().sort((a, b) => a.price - b.price);
 }
@@ -313,7 +324,7 @@ function render() {
 
   /* Journal */
   const when = DATA && DATA.last_success ? new Date(DATA.last_success).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '--:--';
-  const kind = (r, m) => (r.rc['source_' + m] && r.rc['source_' + m].basis === 'ventes') ? 'ventes' : 'annonces';
+  const kind = (r, m) => (BASIS[basisOf(r.rc, m)] || BASIS.annonces)[0];
   const items = [];
   rows.forEach((r) => ['eu', 'ww'].forEach((m) => {
     items.push(`<span><span class="t">${when}</span> <span class="n">${esc(r.c.name)}</span> <span class="${m}">${m === 'eu' ? 'Europe' : 'Monde'}</span> <span class="t">${(r.rc['sales_count_' + m] || 0)} ${kind(r, m)} · médiane ${eur(cur(r, m))}</span></span>`);
@@ -340,9 +351,9 @@ function render() {
     const kindTxt = kind(r, market);
     const listings = sales.slice(0, 4).map((x) => `
       <a href="${esc(listingUrl(x, market))}" target="_blank" rel="noopener">
-        <div class="row1"><span class="pr">${eur(x.price)}${ICON_OUT}</span>${med && x.price < 0.65 * med ? '<span class="warn">À VÉRIFIER</span>' : ''}</div>
+        <div class="row1"><span class="pr">${eur(x.price)}${ICON_OUT}</span>${med && x.price < 0.65 * med ? '<span class="warn">À VÉRIFIER</span>' : (x.bids ? '<span class="bids">' + x.bids + ' ENCH.</span>' : '')}</div>
         <div class="tt">${esc(x.title || '')}</div>
-      </a>`).join('') || '<div class="small">Aucune annonce enregistrée</div>';
+      </a>`).join('') || '<div class="small">Rien d\'enregistré pour ce marché</div>';
 
     const art = document.createElement('article');
     art.className = 'card';
@@ -387,7 +398,7 @@ function render() {
       </div>
       <div class="face back">
         <div class="bhead"><div class="name">${esc(c.name)}</div><button type="button" class="btn" data-flip>RETOUR</button></div>
-        <div class="blabel">${kindTxt.toUpperCase()} LES MOINS CHÈRES · ${market === 'eu' ? 'EUROPE' : 'MONDE'}</div>
+        <div class="blabel">${BASIS[basisOf(rc, market)][1]} · ${market === 'eu' ? 'EUROPE' : 'MONDE'}</div>
         <div class="listings">${listings}</div>
         <div class="facts">
           <div><div class="k">PLUS HAUT</div><div class="val up">${eur(Math.max.apply(null, s.map((x) => x.p)))}</div></div>

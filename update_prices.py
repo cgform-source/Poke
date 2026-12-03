@@ -30,7 +30,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 from bs4 import BeautifulSoup
@@ -139,6 +139,10 @@ EBAY_CATEGORY = "183454"
 # Région équivalente au filtre « Union européenne » du site (LH_PrefLoc=3).
 EU_REGION = "EUROPEAN_UNION"
 MAX_VALID_RESULTS = 10
+AUCTION_WINDOW_HOURS = 12   # enchères qui se terminent dans les 12 prochaines heures
+AUCTION_MIN_BIDS = 5        # au moins 5 enchères : le prix a déjà été disputé
+FIXED_POOL = 40             # achats immédiats lus avant de garder le quart le moins cher
+SUSPECT_RATIO = 0.65        # sous 65 % de la médiane : annonce douteuse, écartée
 MAX_ITEMS_TO_SCAN = 100
 MAX_SALES_STORED = 10
 
@@ -581,6 +585,7 @@ def apply_market(entry, market, sales, now_iso, empty_reason, measured_empty=Fal
             "date": s.get("date"),
             "title": (s.get("title") or "")[:140],
             **({"url": s["url"]} if s.get("url") else {}),
+            **({"bids": s["bids"]} if s.get("bids") else {}),
         }
         for s in sales[:MAX_SALES_STORED]
     ]
@@ -1089,6 +1094,22 @@ def run_selftest():
         [{"name": "Charizard", "cardNumber": "4", "setName": "Base"}],
         {"ppt_name": "charizard", "ppt_number": "307", "ppt_set": "shiny star"},
     ) is None
+    listings = [{"price": p, "title": "x"} for p in (100, 260, 270, 280, 300, 320, 350, 400)]
+    low = cheap_quarter(listings)
+    assert [x["price"] for x in low] == [260, 270], low
+    assert lively_auction({"bidCount": 5}) and not lively_auction({"bidCount": 2}) and not lively_auction({})
+    assert price_browse({"currentBidPrice": {"value": "180", "currency": "EUR"}, "price": {"value": "1", "currency": "EUR"}}) == ("180", "EUR")
+    assert date_browse({"itemEndDate": "2026-12-04T10:00:00.000Z"}) == "2026-12-04"
+    assert auction_cutoff(datetime(2026, 12, 3, 20, 0, tzinfo=timezone.utc)) == "2026-12-04T08:00:00Z"
+    card = {"must_contain": ["psa 10", "charizard"], "must_match_one": [], "price_min": 50, "price_max": 900}
+    rows = [
+        {"title": "PSA 10 Charizard", "currentBidPrice": {"value": "40", "currency": "EUR"}, "bidCount": 9},
+        {"title": "PSA 10 Charizard", "currentBidPrice": {"value": "240", "currency": "EUR"}, "bidCount": 2},
+        {"title": "PSA 10 Charizard", "currentBidPrice": {"value": "250", "currency": "EUR"}, "bidCount": 12,
+         "itemWebUrl": "https://www.ebay.fr/itm/1?x=1", "itemEndDate": "2026-12-04T01:00:00Z"},
+    ]
+    got = collect_sales(rows, card, None, price_browse, date_browse, accept=lively_auction)
+    assert got == [{"price": 250.0, "date": "2026-12-04", "title": "PSA 10 Charizard", "url": "https://www.ebay.fr/itm/1", "bids": 12}], got
     print("selftest OK")
 
 
@@ -1190,11 +1211,13 @@ def api_fault(response):
     return f"HTTP {response.status_code} {err.get('errorId') or ''} {message}".strip()
 
 
-def collect_sales(rows, card, fx, price_of, date_of):
+def collect_sales(rows, card, fx, price_of, date_of, accept=None, limit=MAX_VALID_RESULTS):
     sales = []
     for row in rows:
         title = row.get("title") or ""
         if not title_matches_card(title, card.get("must_contain") or [], card.get("must_match_one") or []):
+            continue
+        if accept is not None and not accept(row):
             continue
         amount, currency = price_of(row)
         euros = to_eur(amount, currency, fx)
@@ -1204,17 +1227,52 @@ def collect_sales(rows, card, fx, price_of, date_of):
         link = row.get("itemWebUrl") or row.get("itemAffiliateWebUrl")
         if isinstance(link, str) and link.startswith("https://"):
             sale["url"] = link.split("?")[0]
+        bids = positive_int(row.get("bidCount"))
+        if bids:
+            sale["bids"] = bids
         sales.append(sale)
-        if len(sales) >= MAX_VALID_RESULTS:
+        if len(sales) >= limit:
             break
     return sales
 
 
-def ebay_search(url, token, card, market, list_key, price_of, date_of, fx):
+def auction_cutoff(now=None):
+    now = now or datetime.now(timezone.utc)
+    end = now.replace(microsecond=0) + timedelta(hours=AUCTION_WINDOW_HOURS)
+    return end.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def lively_auction(row):
+    return (positive_int(row.get("bidCount")) or 0) >= AUCTION_MIN_BIDS
+
+
+def cheap_quarter(sales):
+    """Achats immédiats : on écarte les prix douteux puis on garde le quart le moins cher."""
+    prices = sorted(s["price"] for s in sales if isinstance(s.get("price"), (int, float)) and s["price"] > 0)
+    if not prices:
+        return []
+    mid = prices[len(prices) // 2]
+    clean = sorted((s for s in sales if s["price"] >= SUSPECT_RATIO * mid), key=lambda s: s["price"])
+    keep = max(1, -(-len(clean) // 4))
+    return clean[:keep]
+
+
+def ebay_search(url, token, card, market, list_key, price_of, date_of, fx, mode=None):
+    """mode=None : tout ; "auction" : enchères finissantes disputées ; "fixed" : achats immédiats."""
     filt = f"price:[{int(card['price_min'])}..{int(card['price_max'])}],priceCurrency:EUR"
     if market == "eu":
         filt += f",itemLocationRegion:{EU_REGION}"
+    accept = None
+    limit = MAX_VALID_RESULTS
+    if mode == "auction":
+        filt += f",buyingOptions:{{AUCTION}},itemEndDate:[..{auction_cutoff()}]"
+        accept = lively_auction
+    elif mode == "fixed":
+        filt += ",buyingOptions:{FIXED_PRICE}"
+        limit = FIXED_POOL
     params = {"q": ebay_q(card), "category_ids": EBAY_CATEGORY, "limit": "200", "filter": filt}
+    if mode == "auction":
+        params["sort"] = "endingSoonest"
     try:
         response = requests.get(
             url,
@@ -1243,8 +1301,11 @@ def ebay_search(url, token, card, market, list_key, price_of, date_of, fx):
         return [], "réponse sans liste de résultats", False
     rows = payload.get(list_key) or []
     print(f"    q=« {params['q']} »")
-    sales = collect_sales(rows, card, fx, price_of, date_of)
+    sales = collect_sales(rows, card, fx, price_of, date_of, accept=accept, limit=limit)
     print(f"    {len(rows)} lignes, {len(sales)} retenues")
+    if mode == "fixed":
+        sales = cheap_quarter(sales)
+        print(f"    quart le moins cher : {len(sales)} annonce(s)")
     return sales, None, True
 
 
@@ -1259,12 +1320,14 @@ def date_insights(row):
 
 
 def price_browse(row):
-    money = row.get("price") or {}
+    # Pour une enchère, le prix qui compte est l'enchère en cours.
+    money = row.get("currentBidPrice") or row.get("price") or {}
     return money.get("value"), money.get("currency")
 
 
-def date_browse(_row):
-    return None
+def date_browse(row):
+    raw = row.get("itemEndDate") or ""
+    return raw[:10] or None
 
 
 def match_ppt(rows, card):
@@ -1387,7 +1450,12 @@ def prepare_sources():
 
 
 def quote_market(card, market, sources):
-    """Ventes officielles, puis annonces actives, puis médiane PSA 10 mondiale pour le marché Monde."""
+    """Cote au plus près de la valeur réelle.
+
+    1. ventes conclues (Marketplace Insights, puis PokemonPriceTracker pour le Monde) ;
+    2. enchères qui finissent dans les 12 h avec au moins 5 enchères ;
+    3. secours : quart le moins cher des achats immédiats.
+    """
     errors = []
     fx = sources.get("fx")
     if sources.get("insights"):
@@ -1395,38 +1463,48 @@ def quote_market(card, market, sources):
         sales, err, measured = ebay_search(
             INSIGHTS_URL, sources["insights"], card, market, "itemSales", price_insights, date_insights, fx
         )
-        if measured:
-            if sales:
-                return sales, None, False, "ventes", None
-            return [], "pas de nouvelle vente dans les ventes réussies, dernier prix conservé", True, "ventes", None
-        errors.append(f"Marketplace Insights : {err}")
-        print(f"    échec du relevé — Marketplace Insights : {err}")
+        if measured and sales:
+            return sales, None, False, "ventes", None
+        if not measured:
+            errors.append(f"Marketplace Insights : {err}")
+            print(f"    échec du relevé — Marketplace Insights : {err}")
     else:
         errors.append(f"Marketplace Insights : {sources.get('insights_error')}")
-    if sources.get("browse"):
-        print("    Browse API (annonces actives, pas des ventes)")
-        sales, err, measured = ebay_search(
-            BROWSE_URL, sources["browse"], card, market, "itemSummaries", price_browse, date_browse, fx
-        )
-        if measured:
-            if sales:
-                return sales, None, False, "annonces", None
-            return [], "aucune annonce active dans le filtre, dernier prix conservé", True, "annonces", None
-        errors.append(f"Browse API : {err}")
-        print(f"    échec du relevé — Browse API : {err}")
-    else:
-        errors.append(f"Browse API : {sources.get('browse_error')}")
+
     if market == "ww" and card.get("ppt_search"):
         print("    PokemonPriceTracker (ventes PSA 10, USD converti)")
         sales, err, measured, direct = ppt_quote(card, fx)
-        if measured:
-            return sales, None, not sales and direct is None, "ventes-ppt", direct
-        errors.append(f"PokemonPriceTracker : {err}")
-        print(f"    échec du relevé — PokemonPriceTracker : {err}")
-    elif market == "eu":
-        errors.append("Europe : pas de repli mondial (il effacerait l'écart EU/Monde)")
-    detail = "échec du relevé. " + " | ".join(errors)
-    return [], detail, False, None, None
+        if measured and (sales or direct is not None):
+            return sales, None, False, "ventes-ppt", direct
+        if err:
+            errors.append(f"PokemonPriceTracker : {err}")
+            print(f"    pas de vente PokemonPriceTracker — {err}")
+
+    if not sources.get("browse"):
+        errors.append(f"Browse API : {sources.get('browse_error')}")
+        return [], "échec du relevé. " + " | ".join(errors), False, None, None
+
+    print(f"    Browse API : enchères finissant sous {AUCTION_WINDOW_HOURS} h, {AUCTION_MIN_BIDS}+ enchères")
+    sales, err, measured = ebay_search(
+        BROWSE_URL, sources["browse"], card, market, "itemSummaries", price_browse, date_browse, fx, mode="auction"
+    )
+    if measured and sales:
+        return sales, None, False, "encheres", None
+    if not measured:
+        errors.append(f"enchères : {err}")
+        print(f"    échec du relevé — enchères : {err}")
+
+    print("    Browse API : achats immédiats, quart le moins cher")
+    sales, err, measured = ebay_search(
+        BROWSE_URL, sources["browse"], card, market, "itemSummaries", price_browse, date_browse, fx, mode="fixed"
+    )
+    if measured:
+        if sales:
+            return sales, None, False, "annonces", None
+        return [], "ni vente, ni enchère disputée, ni annonce : dernier prix conservé", True, "annonces", None
+    errors.append(f"achats immédiats : {err}")
+    print(f"    échec du relevé — achats immédiats : {err}")
+    return [], "échec du relevé. " + " | ".join(errors), False, None, None
 
 
 def main():
