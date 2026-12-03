@@ -580,6 +580,7 @@ def apply_market(entry, market, sales, now_iso, empty_reason, measured_empty=Fal
             "price": int(round(s["price"])),
             "date": s.get("date"),
             "title": (s.get("title") or "")[:140],
+            **({"url": s["url"]} if s.get("url") else {}),
         }
         for s in sales[:MAX_SALES_STORED]
     ]
@@ -1199,7 +1200,11 @@ def collect_sales(rows, card, fx, price_of, date_of):
         euros = to_eur(amount, currency, fx)
         if euros is None or not (card["price_min"] <= euros <= card["price_max"]):
             continue
-        sales.append({"price": round(euros, 2), "date": date_of(row), "title": title})
+        sale = {"price": round(euros, 2), "date": date_of(row), "title": title}
+        link = row.get("itemWebUrl") or row.get("itemAffiliateWebUrl")
+        if isinstance(link, str) and link.startswith("https://"):
+            sale["url"] = link.split("?")[0]
+        sales.append(sale)
         if len(sales) >= MAX_VALID_RESULTS:
             break
     return sales
