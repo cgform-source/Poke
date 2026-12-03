@@ -142,7 +142,7 @@ MAX_VALID_RESULTS = 10
 AUCTION_WINDOW_HOURS = 12   # enchères qui se terminent dans les 12 prochaines heures
 AUCTION_MIN_BIDS = 5        # au moins 5 enchères : le prix a déjà été disputé
 FIXED_POOL = 40             # achats immédiats lus avant de garder le quart le moins cher
-SUSPECT_RATIO = 0.65        # sous 65 % de la médiane : annonce douteuse, écartée
+SUSPECT_RATIO = 0.5         # sous la moitié de la médiane des annonces : prix douteux, écarté
 MAX_ITEMS_TO_SCAN = 100
 MAX_SALES_STORED = 10
 
@@ -546,7 +546,18 @@ def apply_market(entry, market, sales, now_iso, empty_reason, measured_empty=Fal
             return stamp(True, detail, True)
         return keep(empty_reason or "échec du relevé, dernier prix conservé")
 
-    if not sales and direct_price is not None:
+    if direct_price is not None:
+        # Cote venue d'ailleurs ; les lignes éventuelles ne servent qu'à l'affichage.
+        entry[sales_key] = [
+            {
+                "price": int(round(s["price"])),
+                "date": s.get("date"),
+                "title": (s.get("title") or "")[:140],
+                **({"url": s["url"]} if s.get("url") else {}),
+            }
+            for s in sorted(sales, key=lambda x: x["price"])[:MAX_SALES_STORED]
+        ]
+        entry[count_key] = len(sales)
         try:
             median = int(round(float(direct_price)))
         except (TypeError, ValueError):
@@ -560,7 +571,7 @@ def apply_market(entry, market, sales, now_iso, empty_reason, measured_empty=Fal
         if market == "eu":
             entry["price"] = median
             entry["history"] = list(entry.get(hist_key) or [])
-        detail = "médiane PSA 10 mise à jour, détail des ventes non fourni"
+        detail = "cote PSA 10 récente (ventes conclues), annonces en cours affichées"
         result.update(new_price=median, fresh=[])
         return stamp(True, detail, False)
 
@@ -1110,6 +1121,24 @@ def run_selftest():
     ]
     got = collect_sales(rows, card, None, price_browse, date_browse, accept=lively_auction)
     assert got == [{"price": 250.0, "date": "2026-12-04", "title": "PSA 10 Charizard", "url": "https://www.ebay.fr/itm/1", "bids": 12}], got
+    dc = {"must_contain": ["psa 10", "charizard", "201"], "must_match_one": ["151", "sv2a", "165"], "ppt_number": "201"}
+    assert unwanted_listing("PSA 10 Charizard Blastoise Venusaur ex SAR 201 202 200 Pokemon 151 Jap", dc)
+    assert unwanted_listing("Charizard ex 201/165 SAR PSA10 Pokemon 151 SV2a Japon PRÉCOMMANDE", dc)
+    assert not unwanted_listing("Pokemon PSA 10 Charizard Ex #201 SAR 151 2023 Japonais", dc)
+    uc = {"must_contain": ["psa 10", "umbreon", "217"], "must_match_one": ["terastal", "sv8a", "187"], "ppt_number": "217"}
+    assert unwanted_listing("Pokemon Nachtara ex Umbreon sv8a 217 Terastal Festival ex coréen PSA10", uc)
+    assert not unwanted_listing("Umbreon ex 217/187 SAR PSA 10 GEM MINT 2024 Japanese Terastal Festival", uc)
+    ec = {"must_contain": ["psa 10", "espeon", "81"], "must_match_one": ["eevee heroes", "s6a", "69"], "ppt_number": "81"}
+    assert not unwanted_listing("2021 Espeon V 081/069 Eevee Heroes Pokemon Japanese PSA 10", ec)
+    assert ppt_recent_price({"medianPrice": 180}) == (None, None)
+    assert ppt_recent_price({"smartMarketPrice": {"price": 300, "daysUsed": 30, "confidence": "high"}})[0] == 300
+    assert ppt_recent_price({"smartMarketPrice": None, "marketPrice7Day": 280})[0] == 280
+    shown_entry = {"price_ww": 219, "sales_ww": [{"price": 100, "title": "vieux"}]}
+    apply_market(shown_entry, "ww", [{"price": 260, "title": "a", "url": "https://www.ebay.fr/itm/2"}],
+                 "2026-12-04T00:00:00+00:00", "", basis="ventes-ppt", direct_price=250)
+    assert shown_entry["price_ww"] == 250 and shown_entry["sales_ww"][0]["title"] == "a"
+    assert ppt_read_today({"source_ww": {"ok": True, "basis": "ventes-ppt", "checked_at": "2026-12-04T03:00:00+00:00"}}, "2026-12-04T09:00:00+00:00")
+    assert not ppt_read_today({"source_ww": {"ok": True, "basis": "ventes-ppt", "checked_at": "2026-12-03T23:00:00+00:00"}}, "2026-12-04T09:00:00+00:00")
     print("selftest OK")
 
 
@@ -1211,11 +1240,39 @@ def api_fault(response):
     return f"HTTP {response.status_code} {err.get('errorId') or ''} {message}".strip()
 
 
+UNWANTED = re.compile(
+    r"\b(lot|lots|bundle|set of|precommande|pre ?order|pre ?sale|presale|proxy|custom|fake|replica|replique"
+    r"|korean|coreen|kor|chinese|chinois|simplified|english|anglais|anglaise)\b"
+)
+
+
+def allowed_numbers(card):
+    nums = {"10"}
+    for kw in (card.get("must_contain") or []) + (card.get("must_match_one") or []) + [str(card.get("ppt_number") or "")]:
+        for n in re.findall(r"\d+", str(kw)):
+            nums.add(n.lstrip("0") or "0")
+    return nums
+
+
+def unwanted_listing(title, card):
+    """Lots, précommandes, versions coréenne/chinoise/anglaise, ou autre carte citée dans le titre."""
+    norm = normalize(title)
+    if UNWANTED.search(norm):
+        return True
+    allowed = allowed_numbers(card)
+    for n in re.findall(r"(?<![\w])\d{2,3}(?![\w])", norm):
+        if (n.lstrip("0") or "0") not in allowed:
+            return True
+    return False
+
+
 def collect_sales(rows, card, fx, price_of, date_of, accept=None, limit=MAX_VALID_RESULTS):
     sales = []
     for row in rows:
         title = row.get("title") or ""
         if not title_matches_card(title, card.get("must_contain") or [], card.get("must_match_one") or []):
+            continue
+        if unwanted_listing(title, card):
             continue
         if accept is not None and not accept(row):
             continue
@@ -1267,7 +1324,7 @@ def ebay_search(url, token, card, market, list_key, price_of, date_of, fx, mode=
     if mode == "auction":
         filt += f",buyingOptions:{{AUCTION}},itemEndDate:[..{auction_cutoff()}]"
         accept = lively_auction
-    elif mode == "fixed":
+    elif mode in ("fixed", "show"):
         filt += ",buyingOptions:{FIXED_PRICE}"
         limit = FIXED_POOL
     params = {"q": ebay_q(card), "category_ids": EBAY_CATEGORY, "limit": "200", "filter": filt}
@@ -1306,6 +1363,8 @@ def ebay_search(url, token, card, market, list_key, price_of, date_of, fx, mode=
     if mode == "fixed":
         sales = cheap_quarter(sales)
         print(f"    quart le moins cher : {len(sales)} annonce(s)")
+    elif mode == "show":
+        sales = sorted(sales, key=lambda x: x["price"])[:MAX_VALID_RESULTS]
     return sales, None, True
 
 
@@ -1404,11 +1463,34 @@ def ppt_quote(card, fx):
         print(f"    {len(sales)} ventes PSA 10 (PokemonPriceTracker)")
         return sales, None, True, None
     grade = (ebay.get("salesByGrade") or {}).get("psa10") or {}
-    euros = to_eur(grade.get("medianPrice"), "USD", fx)
+    usd, used = ppt_recent_price(grade)
+    if usd is None:
+        # medianPrice couvre toutes les ventes depuis toujours : trop ancien pour une cote.
+        return [], "pas de cote PSA 10 récente", False, None
+    euros = to_eur(usd, "USD", fx)
     if euros is None or not (card["price_min"] <= euros <= card["price_max"]):
-        return [], "médiane PSA 10 absente", False, None
-    print(f"    médiane PSA 10 {euros:.2f} €, sans lignes de ventes")
+        return [], f"cote PSA 10 hors fourchette ({usd} USD)", False, None
+    print(f"    cote PSA 10 récente ({used}) {euros:.2f} €, sans lignes de ventes")
     return [], None, True, round(euros, 2)
+
+
+def ppt_recent_price(grade):
+    """smartMarketPrice (médiane qui privilégie les ventes récentes), sinon moyenne des 7 derniers jours."""
+    for key in ("smartMarketPrice", "marketPrice7Day"):
+        raw = grade.get(key)
+        detail = ""
+        if isinstance(raw, dict):
+            detail = f", {raw.get('daysUsed')} j, confiance {raw.get('confidence')}"
+            raw = raw.get("price", raw.get("value", raw.get("median")))
+        elif key == "smartMarketPrice" and grade.get("daysUsed") is not None:
+            detail = f", {grade.get('daysUsed')} j"
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if value > 0:
+            return value, key + detail
+    return None, None
 
 
 def frankfurter_usd_eur():
@@ -1449,6 +1531,11 @@ def prepare_sources():
     }
 
 
+def ppt_read_today(entry, now_iso):
+    src = entry.get("source_ww") or {}
+    return bool(src.get("ok")) and src.get("basis") == "ventes-ppt" and str(src.get("checked_at") or "")[:10] == now_iso[:10]
+
+
 def quote_market(card, market, sources):
     """Cote au plus près de la valeur réelle.
 
@@ -1471,11 +1558,19 @@ def quote_market(card, market, sources):
     else:
         errors.append(f"Marketplace Insights : {sources.get('insights_error')}")
 
-    if market == "ww" and card.get("ppt_search"):
+    if market == "ww" and card.get("ppt_search") and not sources.get("ppt_done_today"):
         print("    PokemonPriceTracker (ventes PSA 10, USD converti)")
         sales, err, measured, direct = ppt_quote(card, fx)
-        if measured and (sales or direct is not None):
-            return sales, None, False, "ventes-ppt", direct
+        if measured and sales:
+            return sales, None, False, "ventes-ppt", None
+        if measured and direct is not None:
+            shown = []
+            if sources.get("browse"):
+                print("    Browse API : annonces en cours, pour le dos de la carte")
+                shown, _, _ = ebay_search(
+                    BROWSE_URL, sources["browse"], card, market, "itemSummaries", price_browse, date_browse, fx, mode="show"
+                )
+            return shown, None, False, "ventes-ppt", direct
         if err:
             errors.append(f"PokemonPriceTracker : {err}")
             print(f"    pas de vente PokemonPriceTracker — {err}")
@@ -1517,6 +1612,8 @@ def main():
 
     print(f"=== PAPOU VAULT update @ {now} ===")
     sources = prepare_sources()
+    # PokemonPriceTracker : quota limité, une seule série d'appels par jour UTC.
+    sources["ppt_done_today"] = data.get("ppt_checked") == now[:10]
     print()
 
     ebay_ok = 0
@@ -1534,6 +1631,12 @@ def main():
         for market in ("eu", "ww"):
             label = "EU" if market == "eu" else "WW"
             print(f"  {'🇪🇺' if market == 'eu' else '🌎'} marché {label}")
+            if market == "ww" and ppt_read_today(entry, now):
+                # Une seule lecture PokemonPriceTracker par jour : elle est gardée jusqu'au lendemain.
+                ebay_ok += 1
+                quiet += 1
+                print(f"    ○ cote ventes PokemonPriceTracker du jour conservée — {entry.get('price_ww')}€")
+                continue
             try:
                 sales, error, measured_empty, basis, direct = quote_market(card, market, sources)
                 result = apply_market(
@@ -1678,6 +1781,8 @@ def main():
     elif not data.get("last_success"):
         data["last_success"] = data.get("last_update")
     data["last_update"] = now
+    if os.environ.get("POKEMON_PRICE_TRACKER_API_KEY", "").strip() and sources.get("fx"):
+        data["ppt_checked"] = now[:10]
     data["alert_log"] = alert_log
 
     with open(path, "w", encoding="utf-8") as handle:

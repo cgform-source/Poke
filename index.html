@@ -248,7 +248,7 @@ function polyline(vals, lo, hi, w, h) {
 }
 const BASIS = {
   ventes: ['ventes', 'VENTES CONCLUES'],
-  'ventes-ppt': ['ventes', 'VENTES CONCLUES'],
+  'ventes-ppt': ['annonces', 'COTE SUR VENTES RÉCENTES · ANNONCES EN COURS'],
   encheres: ['enchères', 'ENCHÈRES DISPUTÉES · FIN SOUS 12 H'],
   annonces: ['annonces', 'ACHATS IMMÉDIATS · QUART LE MOINS CHER'],
 };
@@ -327,7 +327,7 @@ function render() {
   const kind = (r, m) => (BASIS[basisOf(r.rc, m)] || BASIS.annonces)[0];
   const items = [];
   rows.forEach((r) => ['eu', 'ww'].forEach((m) => {
-    items.push(`<span><span class="t">${when}</span> <span class="n">${esc(r.c.name)}</span> <span class="${m}">${m === 'eu' ? 'Europe' : 'Monde'}</span> <span class="t">${(r.rc['sales_count_' + m] || 0)} ${kind(r, m)} · médiane ${eur(cur(r, m))}</span></span>`);
+    items.push(`<span><span class="t">${when}</span> <span class="n">${esc(r.c.name)}</span> <span class="${m}">${m === 'eu' ? 'Europe' : 'Monde'}</span> <span class="t">${basisOf(r.rc, m) === 'ventes-ppt' ? 'cote ventes récentes' : (r.rc['sales_count_' + m] || 0) + ' ' + kind(r, m) + ' · médiane'} ${eur(cur(r, m))}</span></span>`);
   }));
   document.getElementById('track').innerHTML = items.join('') + items.join('');
 
