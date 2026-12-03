@@ -571,7 +571,7 @@ def apply_market(entry, market, sales, now_iso, empty_reason, measured_empty=Fal
         if market == "eu":
             entry["price"] = median
             entry["history"] = list(entry.get(hist_key) or [])
-        detail = "cote PSA 10 récente (ventes conclues), annonces en cours affichées"
+        detail = PPT_RECENT_MARK + " (ventes conclues), annonces en cours affichées"
         result.update(new_price=median, fresh=[])
         return stamp(True, detail, False)
 
@@ -1137,7 +1137,8 @@ def run_selftest():
     apply_market(shown_entry, "ww", [{"price": 260, "title": "a", "url": "https://www.ebay.fr/itm/2"}],
                  "2026-12-04T00:00:00+00:00", "", basis="ventes-ppt", direct_price=250)
     assert shown_entry["price_ww"] == 250 and shown_entry["sales_ww"][0]["title"] == "a"
-    assert ppt_read_today({"source_ww": {"ok": True, "basis": "ventes-ppt", "checked_at": "2026-12-04T03:00:00+00:00"}}, "2026-12-04T09:00:00+00:00")
+    assert ppt_read_today({"source_ww": {"ok": True, "basis": "ventes-ppt", "detail": PPT_RECENT_MARK + " x", "checked_at": "2026-12-04T03:00:00+00:00"}}, "2026-12-04T09:00:00+00:00")
+    assert not ppt_read_today({"source_ww": {"ok": True, "basis": "ventes-ppt", "detail": "médiane PSA 10 mise à jour, détail des ventes non fourni", "checked_at": "2026-12-04T03:00:00+00:00"}}, "2026-12-04T09:00:00+00:00")
     assert not ppt_read_today({"source_ww": {"ok": True, "basis": "ventes-ppt", "checked_at": "2026-12-03T23:00:00+00:00"}}, "2026-12-04T09:00:00+00:00")
     print("selftest OK")
 
@@ -1531,9 +1532,17 @@ def prepare_sources():
     }
 
 
+PPT_RECENT_MARK = "cote PSA 10 récente"
+
+
 def ppt_read_today(entry, now_iso):
     src = entry.get("source_ww") or {}
-    return bool(src.get("ok")) and src.get("basis") == "ventes-ppt" and str(src.get("checked_at") or "")[:10] == now_iso[:10]
+    return (
+        bool(src.get("ok"))
+        and src.get("basis") == "ventes-ppt"
+        and str(src.get("detail") or "").startswith(PPT_RECENT_MARK)  # pas l'ancienne médiane « depuis toujours »
+        and str(src.get("checked_at") or "")[:10] == now_iso[:10]
+    )
 
 
 def quote_market(card, market, sources):
@@ -1613,7 +1622,7 @@ def main():
     print(f"=== PAPOU VAULT update @ {now} ===")
     sources = prepare_sources()
     # PokemonPriceTracker : quota limité, une seule série d'appels par jour UTC.
-    sources["ppt_done_today"] = data.get("ppt_checked") == now[:10]
+    sources["ppt_done_today"] = data.get("ppt_day") == now[:10]
     print()
 
     ebay_ok = 0
@@ -1782,7 +1791,8 @@ def main():
         data["last_success"] = data.get("last_update")
     data["last_update"] = now
     if os.environ.get("POKEMON_PRICE_TRACKER_API_KEY", "").strip() and sources.get("fx"):
-        data["ppt_checked"] = now[:10]
+        data.pop("ppt_checked", None)
+        data["ppt_day"] = now[:10]
     data["alert_log"] = alert_log
 
     with open(path, "w", encoding="utf-8") as handle:
