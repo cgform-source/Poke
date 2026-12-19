@@ -1,5 +1,5 @@
 {
-  "last_update": "2026-12-19T19:08:50+00:00",
+  "last_update": "2026-12-19T23:54:36+00:00",
   "cards": {
     "charizard-v-ssv": {
       "price": 250,
@@ -29,7 +29,7 @@
         250
       ],
       "sales_count": 1,
-      "last_update": "2026-12-19T19:08:50+00:00",
+      "last_update": "2026-12-19T23:54:36+00:00",
       "history_eu": [
         250,
         250,
@@ -455,7 +455,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -463,7 +463,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -502,7 +502,7 @@
         316
       ],
       "sales_count": 2,
-      "last_update": "2026-12-19T19:08:50+00:00",
+      "last_update": "2026-12-19T23:54:36+00:00",
       "history_eu": [
         235,
         235,
@@ -812,7 +812,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -820,7 +820,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -864,7 +864,7 @@
         770
       ],
       "sales_count": 1,
-      "last_update": "2026-12-19T19:08:50+00:00",
+      "last_update": "2026-12-19T23:54:36+00:00",
       "history_eu": [
         917,
         917,
@@ -1315,7 +1315,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -1362,7 +1362,7 @@
         584
       ],
       "sales_count": 3,
-      "last_update": "2026-12-19T19:08:50+00:00",
+      "last_update": "2026-12-19T23:54:36+00:00",
       "history_eu": [
         600,
         765,
@@ -1707,7 +1707,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -1715,7 +1715,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -1766,7 +1766,7 @@
         469
       ],
       "sales_count": 1,
-      "last_update": "2026-12-19T19:08:50+00:00",
+      "last_update": "2026-12-19T23:54:36+00:00",
       "history_eu": [
         713,
         698,
@@ -2195,9 +2195,9 @@
       ],
       "source_eu": {
         "ok": true,
-        "kept_previous": false,
-        "detail": "cote = moyenne des 2 annonces les moins chères",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "kept_previous": true,
+        "detail": "aucune nouvelle vente, dernier prix conservé",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -2205,7 +2205,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-19T19:08:50+00:00",
+        "checked_at": "2026-12-19T23:54:36+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -2217,22 +2217,22 @@
       "price_cm_error": "Cardmarket indisponible"
     }
   },
-  "last_success": "2026-12-19T19:08:50+00:00",
+  "last_success": "2026-12-19T23:54:36+00:00",
   "sources": {
     "ebay": {
       "ok": true,
-      "checked_at": "2026-12-19T19:08:50+00:00",
+      "checked_at": "2026-12-19T23:54:36+00:00",
       "failed_since": null,
-      "detail": "10 marché(s) lu(s), dont 9 sans nouvelle vente."
+      "detail": "10 marché(s) lu(s), dont 10 sans nouvelle vente."
     },
     "cardmarket": {
       "ok": false,
-      "checked_at": "2026-12-19T19:08:50+00:00",
+      "checked_at": "2026-12-19T23:54:36+00:00",
       "detail": "Cardmarket indisponible. Saisie manuelle du prix loose (carte non gradée, vendeur européen)."
     },
     "psa": {
       "ok": false,
-      "checked_at": "2026-12-19T19:08:50+00:00",
+      "checked_at": "2026-12-19T23:54:36+00:00",
       "detail": "Population non lue. Saisie manuelle dans vault.json ou dans l'interface."
     }
   },
