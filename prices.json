@@ -1,5 +1,5 @@
 {
-  "last_update": "2026-12-18T22:06:15+00:00",
+  "last_update": "2026-12-19T05:23:09+00:00",
   "cards": {
     "charizard-v-ssv": {
       "price": 250,
@@ -29,7 +29,7 @@
         250
       ],
       "sales_count": 1,
-      "last_update": "2026-12-18T22:06:15+00:00",
+      "last_update": "2026-12-19T05:23:09+00:00",
       "history_eu": [
         250,
         250,
@@ -410,16 +410,16 @@
           "url": "https://www.ebay.fr/itm/227464951542"
         },
         {
-          "price": 355,
-          "date": null,
-          "title": "PSA 10 Charizard V SSR 307/190 s4a Carte Pokemon Étoile Brillante V Jeu Japon...",
-          "url": "https://www.ebay.fr/itm/178391963546"
-        },
-        {
           "price": 357,
           "date": null,
           "title": "PSA10 GEM MINT Charizard V SSR 307/190 Shiny Star V 2020 Pokemon Card Japonaise",
           "url": "https://www.ebay.fr/itm/377629836902"
+        },
+        {
+          "price": 359,
+          "date": null,
+          "title": "PSA 10 Charizard V SSR 307/190 s4a Carte Pokemon Étoile Brillante V Jeu Japon...",
+          "url": "https://www.ebay.fr/itm/178391963546"
         },
         {
           "price": 361,
@@ -428,37 +428,37 @@
           "url": "https://www.ebay.fr/itm/147408409796"
         },
         {
-          "price": 373,
+          "price": 374,
           "date": null,
           "title": "PSA 10 Carte Pokemon Japonaise Charizard V SSR 307/190 Shiny Star V",
           "url": "https://www.ebay.fr/itm/820206826298"
         },
         {
-          "price": 398,
-          "date": null,
-          "title": "Pokemon PSA 10 Charizard V SSR Shiny Star V 307/190 Japonais",
-          "url": "https://www.ebay.fr/itm/960244046151"
-        },
-        {
-          "price": 406,
+          "price": 383,
           "date": null,
           "title": "PSA 10 Charizard V SSR 307/190 s4a Carte Pokemon Japonaise Étoile Brillante V",
           "url": "https://www.ebay.fr/itm/136744794772"
+        },
+        {
+          "price": 388,
+          "date": null,
+          "title": "Pokemon PSA 10 Charizard V SSR Shiny Star V 307/190 Japonais",
+          "url": "https://www.ebay.fr/itm/960244046151"
         }
       ],
       "source_eu": {
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
       "source_ww": {
         "ok": true,
-        "kept_previous": false,
-        "detail": "cote PSA 10 récente (ventes conclues), annonces en cours affichées",
-        "checked_at": "2026-12-18T00:43:04+00:00",
+        "kept_previous": true,
+        "detail": "aucune nouvelle vente, dernier prix conservé",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "ventes-ppt",
         "failed_since": null
       },
@@ -497,7 +497,7 @@
         316
       ],
       "sales_count": 2,
-      "last_update": "2026-12-18T22:06:15+00:00",
+      "last_update": "2026-12-19T05:23:09+00:00",
       "history_eu": [
         235,
         235,
@@ -773,12 +773,6 @@
           "url": "https://www.ebay.fr/itm/147401708996"
         },
         {
-          "price": 557,
-          "date": null,
-          "title": "PSA 10 Espeon SA 081/069 S6a Carte Pokemon Japonaise Evoli Héros",
-          "url": "https://www.ebay.fr/itm/136745018755"
-        },
-        {
           "price": 560,
           "date": null,
           "title": "PSA 10 Espeon V SR SA 081/069 S6a Evoli Heroes Pokemon Card Japonaise 2021 S",
@@ -797,6 +791,12 @@
           "url": "https://www.ebay.fr/itm/377644587872"
         },
         {
+          "price": 613,
+          "date": null,
+          "title": "PSA 10 Espeon SA 081/069 S6a Carte Pokemon Japonaise Evoli Héros",
+          "url": "https://www.ebay.fr/itm/136745018755"
+        },
+        {
           "price": 615,
           "date": null,
           "title": "Pokemon PSA 10 Espeon V SR Special Art Eevee Heroes 081/069 Japonais",
@@ -807,7 +807,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -815,7 +815,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -858,7 +858,7 @@
         679
       ],
       "sales_count": 1,
-      "last_update": "2026-12-18T22:06:15+00:00",
+      "last_update": "2026-12-19T05:23:09+00:00",
       "history_eu": [
         917,
         917,
@@ -923,9 +923,10 @@
         423,
         424,
         425,
-        662
+        662,
+        424
       ],
-      "price_ww": 662,
+      "price_ww": 424,
       "sales_count_ww": 10,
       "history_eu_dated": [
         {
@@ -1169,6 +1170,10 @@
         {
           "d": "2026-12-18",
           "p": 662
+        },
+        {
+          "d": "2026-12-19",
+          "p": 424
         }
       ],
       "sales_eu": [
@@ -1247,22 +1252,22 @@
           "url": "https://www.ebay.fr/itm/377489300330"
         },
         {
+          "price": 790,
+          "date": null,
+          "title": "PSA 10 Charizard ex SAR 201/165 SV2a Carte Pokemon 151 Carte Pokemon Japonais...",
+          "url": "https://www.ebay.fr/itm/227464949553"
+        },
+        {
           "price": 800,
           "date": null,
           "title": "Pokemon Charizard ex 201/165 SAR SV2a Card 151 Japanese PSA 10 GEM MINT",
           "url": "https://www.ebay.fr/itm/278322705486"
         },
         {
-          "price": 853,
+          "price": 862,
           "date": null,
           "title": "PSA 10 Charizard ex SAR 201/165 SV2a Carte Pokemon 151 Japonaise 2023 #201",
           "url": "https://www.ebay.fr/itm/318623854084"
-        },
-        {
-          "price": 856,
-          "date": null,
-          "title": "PSA 10 Charizard ex SAR 201/165 sv2a Carte Pokemon Japonaise Pokemon Card 151",
-          "url": "https://www.ebay.fr/itm/136757916115"
         },
         {
           "price": 862,
@@ -1271,7 +1276,7 @@
           "url": "https://www.ebay.fr/itm/178302145859"
         },
         {
-          "price": 869,
+          "price": 870,
           "date": null,
           "title": "PSA 10 Pokemon Charizard EX SAR 201/165 SV2a 151 Japonais",
           "url": "https://www.ebay.fr/itm/820206824985"
@@ -1299,16 +1304,16 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
       "source_ww": {
         "ok": true,
-        "kept_previous": true,
-        "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
-        "basis": "annonces",
+        "kept_previous": false,
+        "detail": "cote PSA 10 récente (ventes conclues), annonces en cours affichées",
+        "checked_at": "2026-12-19T05:23:09+00:00",
+        "basis": "ventes-ppt",
         "failed_since": null
       },
       "population": null,
@@ -1346,7 +1351,7 @@
         584
       ],
       "sales_count": 3,
-      "last_update": "2026-12-18T22:06:15+00:00",
+      "last_update": "2026-12-19T05:23:09+00:00",
       "history_eu": [
         600,
         765,
@@ -1677,7 +1682,7 @@
         {
           "price": 977,
           "date": null,
-          "title": "PSA 10 GEM MT Pikachu ex 132/106 SAR SV8 Carte Pokemon Japonaise 2024",
+          "title": "PSA 10 Pikachu ex 132/106 SAR Sv8 Super Electric Breaker Pokemon Japonais 2024",
           "url": "https://www.ebay.fr/itm/336772800533"
         },
         {
@@ -1691,7 +1696,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -1699,7 +1704,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -1749,7 +1754,7 @@
         489
       ],
       "sales_count": 1,
-      "last_update": "2026-12-18T22:06:15+00:00",
+      "last_update": "2026-12-19T05:23:09+00:00",
       "history_eu": [
         713,
         698,
@@ -2175,7 +2180,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -2183,7 +2188,7 @@
         "ok": true,
         "kept_previous": true,
         "detail": "aucune nouvelle vente, dernier prix conservé",
-        "checked_at": "2026-12-18T22:06:15+00:00",
+        "checked_at": "2026-12-19T05:23:09+00:00",
         "basis": "annonces",
         "failed_since": null
       },
@@ -2195,22 +2200,22 @@
       "price_cm_error": "Cardmarket indisponible"
     }
   },
-  "last_success": "2026-12-18T22:06:15+00:00",
+  "last_success": "2026-12-19T05:23:09+00:00",
   "sources": {
     "ebay": {
       "ok": true,
-      "checked_at": "2026-12-18T22:06:15+00:00",
+      "checked_at": "2026-12-19T05:23:09+00:00",
       "failed_since": null,
-      "detail": "10 marché(s) lu(s), dont 10 sans nouvelle vente."
+      "detail": "10 marché(s) lu(s), dont 9 sans nouvelle vente."
     },
     "cardmarket": {
       "ok": false,
-      "checked_at": "2026-12-18T22:06:15+00:00",
+      "checked_at": "2026-12-19T05:23:09+00:00",
       "detail": "Cardmarket indisponible. Saisie manuelle du prix loose (carte non gradée, vendeur européen)."
     },
     "psa": {
       "ok": false,
-      "checked_at": "2026-12-18T22:06:15+00:00",
+      "checked_at": "2026-12-19T05:23:09+00:00",
       "detail": "Population non lue. Saisie manuelle dans vault.json ou dans l'interface."
     }
   },
@@ -2247,5 +2252,5 @@
     "charizard-v-ssv:eu:sale:2026-12-12|174|psa 10 charizard v ssr 307/190 shiny star v poke": "2026-12-12T14:53:19+00:00",
     "umbreon-ex-sv8a:eu:sale:2026-12-13|430|umbreon ex special art rare pokemon sv8a holo ja": "2026-12-13T21:50:01+00:00"
   },
-  "ppt_day": "2026-12-18"
+  "ppt_day": "2026-12-19"
 }
